@@ -1,0 +1,18 @@
+
+@startuml
+title CU-11 - Annuler une randonnée - Niveau 1
+autonumber
+actor "Organisateur / Administrateur" as A
+participant "AnnulerRandonnee" as C
+participant "RandonneeFacade" as F
+
+A -> C : demander l'annulation
+activate C
+C -> F : annuler(randonneeId, motif, auteurId)
+activate F
+F --> C : randonnee et inscriptions annulees
+deactivate F
+C --> A : confirmation ou refus
+deactivate C
+
+@enduml

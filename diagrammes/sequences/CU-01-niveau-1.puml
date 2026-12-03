@@ -1,0 +1,22 @@
+
+@startuml
+title CU-01 - Parcourir les randonnées - Niveau 1
+autonumber
+
+actor "Visiteur / Randonneur" as A
+participant "ParcourirRandonnees" as C
+participant "RandonneeFacade" as F
+
+A -> C : parcourir les randonnées
+activate C
+
+C -> F : rechercher(criteres)
+activate F
+
+F --> C : liste des randonnées
+deactivate F
+
+C --> A : afficher les résultats
+deactivate C
+
+@enduml

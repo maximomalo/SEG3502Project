@@ -1,0 +1,73 @@
+
+@startuml
+title CU-09 - Envoyer un rappel de randonnée - Niveau 2
+autonumber
+actor "Système automatique" as A
+participant "NotificationFacade" as F
+participant "RandonneeFacade" as HF
+participant "InscriptionFacade" as IF
+participant "ServiceMeteo" as Meteo
+participant "NotificationFactory" as Factory
+
+
+participant "NotificationRepository" as Repo
+participant "Notification" as N
+participant "ServiceCourriel" as Mail
+participant "EventPublisher" as Events
+
+A -> F : envoyerRappels(demain)
+activate F
+
+F -> HF : trouverRandonneesDemain(demain)
+HF --> F : randonnees non annulees
+
+
+
+loop Pour chaque randonnee
+
+  F -> IF : trouverConfirmes(randonneeId)
+  IF --> F : participants confirmes
+
+  F -> Meteo : previsions(pointDepart, date)
+  Meteo --> F : meteo ou aucune prevision
+
+  loop Pour chaque participant
+
+    F -> Factory : create(RAPPEL, participantId, details)
+    Factory --> F : notification
+
+    F -> Repo : save(notification)
+    F -> Events : publish(NotificationCreee)
+
+    F -> Mail : envoyer(courriel, message)
+
+    alt Courriel envoye
+
+      Mail --> F : succes
+      F -> N : marquerEnvoyee()
+      F -> Repo : save(notification)
+      F -> Events : publish(NotificationEnvoyee)
+
+    else Echec du courriel
+
+      Mail --> F : echec
+      F -> N : mettreEnAttente()
+      F -> Repo : save(notification)
+      F -> Events : publish(EnvoiEchoue)
+
+    end
+
+  end
+
+
+end
+
+F --> A : bilan des rappels
+deactivate F
+note over F
+  Les rappels sont prepares la veille.
+  Si un courriel echoue, il est garde
+  pour pouvoir reessayer plus tard.
+end note
+
+@enduml

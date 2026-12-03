@@ -1,0 +1,48 @@
+
+@startuml
+title CU-07 - Mettre à jour un randonneur - Niveau 2
+autonumber
+actor "Randonneur / Administrateur" as A
+participant "RandonneurFacade" as F
+participant "RandonneurRepository" as Repo
+participant "Randonneur" as R
+participant "EventPublisher" as Events
+
+
+
+A -> F : modifier(randonneurId, changements)
+activate F
+
+F -> Repo : findById(randonneurId)
+Repo --> F : randonneur
+
+alt Utilisateur autorise et donnees valides
+
+  opt Informations personnelles a modifier
+    F -> R : mettreAJourProfil(changementsPersonnels)
+    F -> Events : publish(ProfilRandonneurModifie)
+  end
+
+  opt Administrateur et adhesion a modifier
+    F -> R : changerAdhesion(nouveauStatut)
+    F -> Events : publish(AdhesionModifiee)
+  end
+
+  opt Administrateur et certification a ajouter
+    F -> R : ajouterCertification(certification)
+    F -> Events : publish(CertificationAjoutee)
+  end
+
+  F -> Repo : save(randonneur)
+  Repo --> F : modifications enregistrees
+  F --> A : profil mis a jour
+
+else Acces refuse ou donnees invalides
+
+  F --> A : afficher la raison du refus
+
+end
+
+deactivate F
+
+@enduml

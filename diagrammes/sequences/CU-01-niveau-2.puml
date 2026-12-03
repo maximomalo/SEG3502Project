@@ -1,0 +1,36 @@
+
+@startuml
+title CU-01 - Parcourir les randonnées - Niveau 2
+autonumber
+actor "Visiteur / Randonneur" as A
+participant "RandonneeFacade" as F
+participant "RandonneeRepository" as R
+participant "SentierFacade" as S
+
+A -> F : rechercher(criteres)
+activate F
+
+F -> R : findVisibles(criteres)
+R --> F : randonnées ouvertes et complètes
+
+loop Pour chaque randonnée
+  F -> S : obtenirSentier(sentierId)
+  S --> F : informations du sentier
+end
+
+F --> A : afficher les randonnées par date
+
+A -> F : consulter(randonneeId)
+
+F -> R : findById(randonneeId)
+R --> F : randonnée
+
+F --> A : détails et places disponibles
+
+deactivate F
+note over F
+  Aucun changement d'état,
+  donc aucun événement de domaine.
+end note
+
+@enduml

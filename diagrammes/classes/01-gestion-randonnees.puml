@@ -1,0 +1,93 @@
+
+@startuml
+title Gestion des randonnées - CAR-HMS
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+hide empty members
+
+package "Gestion des randonnées" {
+  package "Agrégat Randonnée" {
+
+    class Randonnee <<Aggregate Root>> {
+      +id: UUID
+      +titre: String
+      +description: String
+      +sentierId: UUID
+      +organisateurId: UUID
+      +dateDebut: DateTime
+      +duree: Int
+      +capacite: Int
+      +dateLimite: DateTime
+      +statut: StatutRandonnee
+      +placesDisponibles(): Int
+      +fermer()
+      +annuler(motif: String)
+    }
+    class ChangementStatut <<Entity>> {
+      +id: UUID
+      +ancienStatut: StatutRandonnee
+      +nouveauStatut: StatutRandonnee
+      +dateHeure: DateTime
+      +auteurId: UUID
+      +motif: String
+    }
+
+    enum StatutRandonnee {
+      OUVERTE
+      COMPLETE
+      FERMEE
+      ANNULEE
+    }
+
+    Randonnee "1" o-- "0..*" ChangementStatut
+    Randonnee --> StatutRandonnee
+  }
+
+  class DonneesRandonnee <<Value Object>> {
+    +titre: String
+    +dateDebut: DateTime
+    +dateLimite: DateTime
+    +sentierId: UUID
+    +organisateurId: UUID
+    +capacite: Int
+  }
+
+  class CriteresRecherche <<Value Object>> {
+    +sentierId: UUID
+    +date: Date
+    +difficulte: String
+  }
+
+  interface RandonneeRepository <<Repository>> {
+    +findById(id: UUID): Randonnee
+    +save(randonnee: Randonnee)
+    +findForTomorrow(date: Date): List<Randonnee>
+  }
+
+  interface RandonneeFactory <<Factory>> {
+    +create(donnees: DonneesRandonnee): Randonnee
+  }
+
+  class RandonneeFacade <<Facade>> {
+    +creer(donnees: DonneesRandonnee): UUID
+    +annuler(id: UUID, motif: String)
+    +fermer(id: UUID)
+    +consulter(criteres: CriteresRecherche): List<Randonnee>
+  }
+
+  class RandonneeCreee <<Domain Event>>
+  class RandonneeAnnulee <<Domain Event>>
+  class RandonneeFermee <<Domain Event>>
+  class StatutRandonneeChange <<Domain Event>>
+
+  RandonneeFacade ..> RandonneeRepository
+  RandonneeFacade ..> RandonneeFactory
+  RandonneeFactory ..> DonneesRandonnee
+
+  Randonnee ..> RandonneeCreee
+  Randonnee ..> RandonneeAnnulee
+  Randonnee ..> RandonneeFermee
+  Randonnee ..> StatutRandonneeChange
+}
+
+@enduml

@@ -1,0 +1,85 @@
+
+@startuml
+title Gestion des inscriptions - CAR-HMS
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+hide empty members
+
+package "Gestion des inscriptions" {
+  package "Agrégat Inscription" {
+
+    class Inscription <<Aggregate Root>> {
+      +id: UUID
+      +randonneeId: UUID
+      +randonneurId: UUID
+      +dateDemande: DateTime
+      +statut: StatutInscription
+      +positionAttente: Int
+      +confirmer()
+      +mettreEnAttente(position: Int)
+      +annuler()
+    }
+
+    class HistoriqueInscription <<Entity>> {
+      +id: UUID
+      +statutAvant: StatutInscription
+      +statutApres: StatutInscription
+      +dateHeure: DateTime
+    }
+
+    enum StatutInscription {
+      CONFIRMEE
+      EN_ATTENTE
+      ANNULEE
+    }
+
+    Inscription "1" o-- "0..*" HistoriqueInscription
+    Inscription --> StatutInscription
+  }
+
+  class ListeAttente <<Domain Service>> {
+    +ordonner(inscriptions: List<Inscription>): List<Inscription>
+    +premierAdmissible(ids: List<UUID>): UUID
+  }
+
+  interface InscriptionRepository <<Repository>> {
+    +findById(id: UUID): Inscription
+    +findActive(randonneeId: UUID, randonneurId: UUID): Inscription
+    +findWaiting(randonneeId: UUID): List<Inscription>
+    +countConfirmed(randonneeId: UUID): Int
+    +save(inscription: Inscription)
+  }
+
+  interface InscriptionFactory <<Factory>> {
+    +create(randonneeId: UUID, randonneurId: UUID): Inscription
+  }
+
+  class InscriptionFacade <<Facade>> {
+    +inscrire(randonneeId: UUID, randonneurId: UUID)
+    +annuler(inscriptionId: UUID, randonneurId: UUID)
+    +annulerPourRandonnee(randonneeId: UUID)
+  }
+
+  class InscriptionConfirmee <<Domain Event>>
+  class InscriptionAjouteeAttente <<Domain Event>>
+  class InscriptionAnnulee <<Domain Event>>
+  class PositionAttenteModifiee <<Domain Event>>
+
+  InscriptionFacade ..> InscriptionRepository
+  InscriptionFacade ..> InscriptionFactory
+  InscriptionFacade ..> ListeAttente
+
+  Inscription ..> InscriptionConfirmee
+  Inscription ..> InscriptionAjouteeAttente
+  Inscription ..> InscriptionAnnulee
+  Inscription ..> PositionAttenteModifiee
+}
+
+
+note bottom of Inscription
+  Un randonneur peut avoir seulement
+  une inscription active par randonnée.
+  La liste d'attente suit la date de demande.
+end note
+
+@enduml

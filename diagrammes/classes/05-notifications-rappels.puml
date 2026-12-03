@@ -1,0 +1,93 @@
+
+@startuml
+title Notifications et rappels - CAR-HMS
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+hide empty members
+package "Notifications et rappels" {
+  package "Agrégat Notification" {
+
+    class Notification <<Aggregate Root>> {
+      +id: UUID
+      +destinataireId: UUID
+      +randonneeId: UUID
+      +type: TypeNotification
+      +contenu: ContenuMessage
+      +statut: StatutEnvoi
+      +dateCreation: DateTime
+      +marquerEnvoye()
+      +marquerEchec()
+    }
+
+    class TentativeEnvoi <<Entity>> {
+      +id: UUID
+      +dateHeure: DateTime
+      +succes: Boolean
+      +detailsErreur: String?
+    }
+
+    class ContenuMessage <<Value Object>> {
+      +objet: String
+      +corps: String
+    }
+
+    enum TypeNotification {
+      INSCRIPTION
+      ATTENTE
+      ANNULATION
+      RAPPEL
+    }
+
+    enum StatutEnvoi {
+      EN_ATTENTE
+      ENVOYE
+      ECHEC
+    }
+
+    Notification "1" o-- "0..*" TentativeEnvoi
+    Notification "1" o-- "1" ContenuMessage
+    Notification --> TypeNotification
+    Notification --> StatutEnvoi
+  }
+
+  interface NotificationRepository <<Repository>> {
+    +save(notification: Notification)
+    +findPending(): List<Notification>
+  }
+
+  interface NotificationFactory <<Factory>> {
+    +create(type: TypeNotification, destinataireId: UUID, randonneeId: UUID, contenu: ContenuMessage): Notification
+  }
+
+  interface ServiceCourriel <<External Service>> {
+    +envoyer(destinataire: String, message: ContenuMessage): Boolean
+  }
+
+  interface ServiceMeteo <<External Service>> {
+    +previsions(point: String, date: Date): Previsions?
+  }
+
+  class Previsions <<Value Object>> {
+    +pluie: Boolean
+    +neige: Boolean
+  }
+
+  class NotificationFacade <<Facade>> {
+    +envoyerConfirmation()
+    +envoyerAnnulation()
+    +envoyerRappels(date: Date)
+  }
+
+  class NotificationCreee <<Domain Event>>
+  class NotificationEnvoyee <<Domain Event>>
+  class EnvoiEchoue <<Domain Event>>
+  NotificationFacade ..> NotificationRepository
+  NotificationFacade ..> NotificationFactory
+  NotificationFacade ..> ServiceCourriel
+  NotificationFacade ..> ServiceMeteo
+  Notification ..> NotificationCreee
+  Notification ..> NotificationEnvoyee
+  Notification ..> EnvoiEchoue
+}
+
+@enduml

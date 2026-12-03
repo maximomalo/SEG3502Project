@@ -1,0 +1,24 @@
+
+@startuml
+title CU-06 - Annuler une inscription - Niveau 1
+autonumber
+
+actor "Randonneur" as A
+participant "AnnulerInscription" as C
+participant "InscriptionFacade" as F
+
+A -> C : demander une annulation
+activate C
+C -> F : annuler(inscriptionId, randonneurId)
+activate F
+
+
+F --> C : annulation et promotion possible
+deactivate F
+
+C --> A : confirmation ou refus
+deactivate C
+
+
+
+@enduml

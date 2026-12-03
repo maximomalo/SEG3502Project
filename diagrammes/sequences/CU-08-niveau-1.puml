@@ -1,0 +1,23 @@
+
+@startuml
+title CU-08 - Fermer une randonnée - Niveau 1
+autonumber
+actor "Système automatique" as A
+participant "FermerRandonnee" as C
+
+participant "RandonneeFacade" as F
+
+A -> C : demander la fermeture
+activate C
+
+
+C -> F : fermer(randonneeId)
+activate F
+
+F --> C : randonnée fermée ou aucun changement
+deactivate F
+
+C --> A : résultat
+deactivate C
+
+@enduml

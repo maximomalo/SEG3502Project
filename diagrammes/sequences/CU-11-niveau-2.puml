@@ -1,0 +1,44 @@
+
+@startuml
+title CU-11 - Annuler une randonnée - Niveau 2
+autonumber
+actor "Organisateur / Administrateur" as A
+participant "RandonneeFacade" as F
+participant "RandonneeRepository" as Repo
+participant "Randonnee" as R
+participant "InscriptionFacade" as IF
+participant "NotificationFacade" as NF
+participant "EventPublisher" as Events
+
+A -> F : annuler(randonneeId, motif, auteurId)
+activate F
+F -> Repo : findById(randonneeId)
+Repo --> F : randonnee
+
+alt Utilisateur autorise et randonnee non commencee
+
+  F -> R : annuler(motif, auteurId)
+  R --> F : statut ANNULEE
+  F -> Repo : save(randonnee)
+  F -> Events : publish(RandonneeAnnulee)
+  F -> Events : publish(StatutRandonneeChange)
+  F -> IF : annulerPourRandonnee(randonneeId)
+  IF --> F : inscriptions annulees
+
+  note over IF
+    Chaque inscription annulee
+    produit un evenement InscriptionAnnulee.
+  end note
+
+  F -> NF : notifierAnnulation(participants, motif)
+  NF --> F : notifications preparees
+  F --> A : annulation confirmee
+
+else Utilisateur non autorise ou randonnee commencee
+
+  F --> A : annulation refusee avec raison
+
+end
+deactivate F
+
+@enduml

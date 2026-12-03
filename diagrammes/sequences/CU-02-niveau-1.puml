@@ -1,0 +1,23 @@
+
+@startuml
+title CU-02 - Enregistrer un randonneur - Niveau 1
+autonumber
+actor "Visiteur" as A
+participant "EnregistrerRandonneur" as C
+participant "RandonneurFacade" as F
+
+A -> C : creer un compte
+activate C
+
+C -> F : enregistrer(donnees, codeInvitation)
+activate F
+
+
+
+F --> C : id du nouveau randonneur
+deactivate F
+
+C --> A : confirmation ou erreur
+deactivate C
+
+@enduml

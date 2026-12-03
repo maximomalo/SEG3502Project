@@ -1,0 +1,82 @@
+
+@startuml
+title Gestion des sentiers - CAR-HMS
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+hide empty members
+
+package "Gestion des sentiers" {
+  package "Agrégat Sentier" {
+
+    class Sentier <<Aggregate Root>> {
+      +id: UUID
+      +identifiantCCN: String
+      +nom: String
+      +difficulte: Difficulte
+      +randonneePermise: Boolean
+      +saisonsOuverture: Set<Saison>
+      +derniereActualisation: DateTime
+      +estAccessible(date: Date): Boolean
+    }
+
+    class PointDepart <<Value Object>> {
+      +nom: String
+      +latitude: Decimal
+      +longitude: Decimal
+    }
+
+    class PeriodeOuverture <<Value Object>> {
+      +debut: Date
+      +fin: Date
+    }
+
+    enum Difficulte {
+      FACILE
+      MODERE
+      DIFFICILE
+      TRES_DIFFICILE
+    }
+    enum Saison {
+      PRINTEMPS
+      ETE
+      AUTOMNE
+      HIVER
+    }
+
+    Sentier "1" o-- "1" PointDepart
+    Sentier "1" o-- "1..*" PeriodeOuverture
+    Sentier --> Difficulte
+  }
+  interface SentierRepository <<Repository>> {
+    +findById(id: UUID): Sentier?
+    +save(sentier: Sentier)
+  }
+
+  interface SourceSentiersCCN <<External Service>> {
+    +recupererSentiers(): List<DonneesCCN>
+  }
+
+  class DonneesCCN <<Value Object>>
+
+  class SentierFacade <<Facade>> {
+    +obtenirSentier(id: UUID): Sentier?
+    +verifierOuverture(id: UUID, date: Date): Boolean
+    +synchroniserCCN()
+  }
+
+  class SentierActualise <<Domain Event>>
+
+  SentierFacade ..> SentierRepository
+  SentierFacade ..> SourceSentiersCCN
+  SentierFacade ..> SentierActualise
+}
+
+
+note bottom of Sentier
+  Nous gardons les dernières informations
+  de la Commission de la capitale nationale.
+  Si les données sont insuffisantes,
+  nous ne pouvons pas créer la randonnée.
+end note
+
+@enduml

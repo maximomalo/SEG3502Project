@@ -1,0 +1,23 @@
+
+@startuml
+title CU-10 - Créer une randonnée - Niveau 1
+autonumber
+actor "Organisateur" as A
+participant "CreerRandonnee" as C
+participant "RandonneeFacade" as F
+
+
+
+A -> C : demander la creation d'une randonnee
+activate C
+
+C -> F : creer(donneesRandonnee)
+activate F
+
+F --> C : id de la nouvelle randonnee
+deactivate F
+
+C --> A : confirmation ou refus
+deactivate C
+
+@enduml

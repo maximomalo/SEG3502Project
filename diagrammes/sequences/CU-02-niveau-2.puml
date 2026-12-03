@@ -1,0 +1,51 @@
+
+@startuml
+title CU-02 - Enregistrer un randonneur - Niveau 2
+autonumber
+actor "Visiteur" as A
+participant "RandonneurFacade" as F
+participant "InvitationRepository" as IR
+
+
+participant "RandonneurRepository" as RR
+participant "RandonneurFactory" as Factory
+participant "AuthFacade" as Auth
+participant "EventPublisher" as Events
+
+A -> F : enregistrer(donnees, codeInvitation)
+activate F
+
+
+F -> IR : findByCode(codeInvitation)
+IR --> F : invitation
+
+F -> RR : findByCourriel(donnees.courriel)
+RR --> F : randonneur existant ou non
+
+alt Donnees valides et code disponible
+  F -> Factory : create(donnees)
+  Factory --> F : nouveau randonneur
+  F -> Auth : creerCompte(randonneurId, identifiants)
+  Auth --> F : compte cree
+
+  F -> RR : save(randonneur)
+  F -> IR : save(code utilise)
+
+  F -> Events : publish(RandonneurCree)
+  F -> Events : publish(CodeInvitationUtilise)
+
+  F --> A : compte cree avec succes
+else Informations invalides
+  F --> A : afficher la raison du refus
+end
+
+deactivate F
+
+
+
+note over F,IR
+  Le code d'invitation est utilise
+  seulement si le compte est cree.
+end note
+
+@enduml

@@ -1,0 +1,72 @@
+
+@startuml
+title CU-05 - S'inscrire à une randonnée - Niveau 2
+autonumber
+actor "Randonneur" as A
+participant "InscriptionFacade" as F
+participant "RandonneurFacade" as RF
+participant "RandonneeFacade" as HF
+participant "InscriptionRepository" as Repo
+participant "InscriptionFactory" as Factory
+participant "Inscription" as I
+participant "NotificationFacade" as NF
+participant "EventPublisher" as Events
+
+A -> F : inscrire(randonneurId, randonneeId)
+activate F
+
+
+F -> RF : verifierAdmissibilite(randonneurId)
+RF --> F : adhesion et niveau
+F -> HF : obtenir(randonneeId)
+HF --> F : informations de la randonnee
+
+F -> Repo : findActive(randonneeId, randonneurId)
+Repo --> F : inscription existante ou non
+
+alt Randonneur admissible et inscription permise
+
+  F -> Repo : countConfirmed(randonneeId)
+  Repo --> F : nombre de participants
+
+  F -> Factory : create(randonneeId, randonneurId)
+  Factory --> F : nouvelle inscription
+
+  alt Il reste des places
+
+    F -> I : confirmer()
+    F -> Repo : save(inscription)
+    F -> Events : publish(InscriptionConfirmee)
+    opt Derniere place prise
+      F -> HF : marquerComplete(randonneeId)
+      F -> Events : publish(StatutRandonneeChange)
+    end
+
+  else Randonnée complete
+
+    F -> Repo : findWaiting(randonneeId)
+    Repo --> F : liste d'attente
+
+    F -> I : mettreEnAttente(position + 1)
+    F -> Repo : save(inscription)
+    F -> Events : publish(InscriptionAjouteeAttente)
+
+  end
+
+  F -> NF : notifierResultat(inscription.id)
+  F --> A : confirmation ou position en attente
+
+else Conditions non respectees
+  F --> A : inscription refusee avec raison
+
+end
+
+deactivate F
+
+note over F
+  Un randonneur ne peut pas avoir
+  2 inscriptions actives
+  pour la meme randonnee.
+end note
+
+@enduml

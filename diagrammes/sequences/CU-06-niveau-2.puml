@@ -1,0 +1,81 @@
+
+@startuml
+title CU-06 - Annuler une inscription - Niveau 2
+autonumber
+actor "Randonneur" as A
+participant "InscriptionFacade" as F
+participant "InscriptionRepository" as Repo
+participant "Inscription" as I
+participant "RandonneeFacade" as HF
+
+
+participant "RandonneurFacade" as RF
+participant "NotificationFacade" as NF
+participant "EventPublisher" as Events
+
+A -> F : annuler(inscriptionId, randonneurId)
+activate F
+
+F -> Repo : findById(inscriptionId)
+Repo --> F : inscription
+
+
+F -> HF : verifierAvantDateLimite(randonneeId)
+HF --> F : autorisation et statut
+
+alt Annulation autorisee
+  F -> I : annuler()
+  F -> Repo : save(inscription)
+  F -> Events : publish(InscriptionAnnulee)
+
+  alt Inscription auparavant confirmee
+
+    F -> Repo : findWaiting(randonneeId)
+    Repo --> F : liste d'attente par ordre
+
+    loop Jusqu'a trouver une personne admissible ou fin de liste
+
+      F -> RF : estAdmissible(candidat.randonneurId, difficulte)
+      RF --> F : oui ou non
+
+      alt Personne admissible
+        F -> Repo : confirmer(candidat)
+        F -> Repo : save(candidat)
+        F -> Events : publish(InscriptionConfirmee)
+        F -> NF : notifierPromotion(candidat)
+
+      else Personne non admissible
+        F -> Repo : annuler(candidat)
+        F -> Repo : save(candidat)
+        F -> Events : publish(InscriptionAnnulee)
+        F -> NF : notifierRefus(candidat)
+      end
+
+    end
+    opt Aucune personne ne prend la place
+      F -> HF : marquerOuverte(randonneeId)
+      F -> Events : publish(StatutRandonneeChange)
+    end
+
+  end
+
+  F -> Repo : recalculerPositionsAttente(randonneeId)
+  F -> Events : publish(PositionAttenteModifiee)
+
+  F --> A : inscription annulee
+
+else Annulation refusee
+
+  F --> A : afficher la raison du refus
+
+end
+
+deactivate F
+
+
+note over F
+  On verifie si la personne est encore
+  admissible avant de lui donner la place.
+end note
+
+@enduml

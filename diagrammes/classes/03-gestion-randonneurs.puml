@@ -1,0 +1,123 @@
+
+@startuml
+title Gestion des randonneurs - CAR-HMS
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+hide empty members
+
+package "Gestion des randonneurs" {
+  package "Agrégat Randonneur" {
+
+    class Randonneur <<Aggregate Root>> {
+      +id: UUID
+      +courriel: Courriel
+      +nom: String
+      +dateNaissance: Date
+      +niveau: NiveauHabileté
+      +adhesion: StatutAdhesion
+      +contactUrgence: ContactUrgence
+      +decharge: Decharge
+      +mettreAJourProfil()
+      +changerAdhesion(statut: StatutAdhesion)
+      +ajouterCertification(c: Certification)
+    }
+
+    class Certification <<Entity>> {
+      +id: UUID
+      +numero: String
+      +dateDelivrance: Date
+      +dateExpiration: Date
+      +niveauOrganisateur: NiveauHabileté
+      +valideAu(date: Date): Boolean
+    }
+    class ContactUrgence <<Value Object>> {
+      +nom: String
+      +telephone: String
+      +lien: String
+    }
+
+    class Courriel <<Value Object>> {
+      +valeur: String
+    }
+
+    class Decharge <<Value Object>> {
+      +dateAcceptation: DateTime
+      +nomTuteur: String
+    }
+
+    enum NiveauHabileté {
+      DEBUTANT
+      INTERMEDIAIRE
+      AVANCE
+      EXPERT
+    }
+
+    enum StatutAdhesion {
+      ACTIVE
+      EXPIREE
+      SUSPENDUE
+    }
+
+    Randonneur "1" o-- "0..*" Certification
+    Randonneur "1" o-- "1" ContactUrgence
+    Randonneur "1" o-- "1" Courriel
+    Randonneur "1" o-- "1" Decharge
+
+    Randonneur --> NiveauHabileté
+    Randonneur --> StatutAdhesion
+  }
+
+  package "Agrégat Invitation" {
+
+    class CodeInvitation <<Aggregate Root>> {
+      +code: String
+      +utilise: Boolean
+      +marquerUtilise()
+    }
+  }
+
+  interface RandonneurRepository <<Repository>> {
+    +findById(id: UUID): Randonneur
+    +findByCourriel(c: Courriel): Randonneur
+    +save(randonneur: Randonneur)
+  }
+
+  interface InvitationRepository <<Repository>> {
+    +findByCode(code: String): CodeInvitation
+    +save(code: CodeInvitation)
+  }
+
+  interface RandonneurFactory <<Factory>> {
+    +create(donnees: InscriptionCompte): Randonneur
+  }
+
+  class InscriptionCompte <<Value Object>> {
+    +courriel: Courriel
+    +codeInvitation: String
+    +decharge: Decharge
+  }
+
+  class ProfilModifie <<Value Object>>
+
+  class RandonneurFacade <<Facade>> {
+    +enregistrer(donnees: InscriptionCompte): UUID
+    +modifier(id: UUID, changements: ProfilModifie)
+    +estAdmissible(id: UUID, difficulte: Int): Boolean
+  }
+
+  class RandonneurCree <<Domain Event>>
+  class ProfilRandonneurModifie <<Domain Event>>
+  class AdhesionModifiee <<Domain Event>>
+  class CertificationAjoutee <<Domain Event>>
+
+  RandonneurFacade ..> RandonneurRepository
+  RandonneurFacade ..> InvitationRepository
+  RandonneurFacade ..> RandonneurFactory
+
+  Randonneur ..> RandonneurCree
+  Randonneur ..> ProfilRandonneurModifie
+  Randonneur ..> AdhesionModifiee
+  Randonneur ..> CertificationAjoutee
+}
+
+@enduml
