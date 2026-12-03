@@ -1,0 +1,20 @@
+
+@startuml
+title CU-07 - Mettre à jour un randonneur - Niveau 1
+autonumber
+actor "Randonneur / Administrateur" as A
+participant "MettreAJourRandonneur" as C
+participant "RandonneurFacade" as F
+
+A -> C : demander une modification
+activate C
+
+C -> F : modifier(randonneurId, changements)
+activate F
+F --> C : profil mis a jour
+deactivate F
+
+C --> A : confirmation ou refus
+deactivate C
+
+@enduml

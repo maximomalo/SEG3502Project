@@ -1,0 +1,46 @@
+
+@startuml
+title CU-08 - Fermer une randonnée - Niveau 2
+autonumber
+actor "Système automatique" as A
+participant "RandonneeFacade" as F
+participant "RandonneeRepository" as Repo
+participant "Randonnee" as R
+participant "EventPublisher" as Events
+
+A -> F : fermer(randonneeId)
+activate F
+
+
+F -> Repo : findById(randonneeId)
+Repo --> F : randonnée
+
+alt Date limite atteinte et randonnée non annulée
+
+  F -> R : fermer()
+  R --> F : statut FERMEE
+
+  F -> Repo : save(randonnee)
+
+  F -> Events : publish(RandonneeFermee)
+  F -> Events : publish(StatutRandonneeChange)
+
+  F --> A : randonnée fermée
+
+else Date limite non atteinte ou randonnée annulée
+
+  F --> A : aucun changement
+
+end
+
+
+
+deactivate F
+
+
+note over F
+  Après la fermeture, les inscriptions
+  et les annulations sont bloquées.
+end note
+
+@enduml

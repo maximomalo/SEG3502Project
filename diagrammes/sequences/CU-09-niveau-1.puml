@@ -1,0 +1,23 @@
+
+@startuml
+title CU-09 - Envoyer un rappel de randonnée - Niveau 1
+autonumber
+actor "Système automatique" as A
+participant "EnvoyerRappels" as C
+participant "NotificationFacade" as F
+
+A -> C : lancer les rappels
+activate C
+
+C -> F : envoyerRappels(demain)
+activate F
+
+F --> C : rappels envoyes ou en attente
+deactivate F
+
+C --> A : resultat des envois
+deactivate C
+
+
+
+@enduml

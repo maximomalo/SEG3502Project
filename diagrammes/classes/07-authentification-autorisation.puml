@@ -1,0 +1,75 @@
+
+@startuml
+title Authentification et autorisation - CAR-HMS
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+hide empty members
+
+package "Authentification et autorisation" {
+  package "Agrégat Compte" {
+
+
+
+    class Compte <<Aggregate Root>> {
+      +id: UUID
+      +randonneurId: UUID
+      +courriel: String
+      +motDePasseHash: String
+      +roles: Set<Role>
+      +actif: Boolean
+    }
+
+    enum Role {
+      RANDONNEUR
+      ORGANISATEUR
+      ADMINISTRATEUR
+    }
+
+    Compte "1" o-- "1..*" Role
+  }
+
+  class Session <<Entity>> {
+    +id: UUID
+    +compteId: UUID
+    +expiration: DateTime
+  }
+
+  interface CompteRepository <<Repository>> {
+    +findByCourriel(c: String): Compte?
+    +save(compte: Compte)
+  }
+
+  interface SessionRepository <<Repository>> {
+    +save(session: Session)
+    +delete(id: UUID)
+  }
+
+  interface ServiceHachage <<External Service>> {
+    +verifier(mdp: String, hash: String): Boolean
+  }
+  class AuthFacade <<Facade>> {
+    +connexion(courriel: String, mdp: String): Session
+    +deconnexion(sessionId: UUID)
+    +autoriser(compteId: UUID, role: Role): Boolean
+  }
+  class SessionOuverte <<Domain Event>>
+  class SessionFermee <<Domain Event>>
+
+  AuthFacade ..> CompteRepository
+  AuthFacade ..> SessionRepository
+  AuthFacade ..> ServiceHachage
+  AuthFacade ..> SessionOuverte
+  AuthFacade ..> SessionFermee
+
+  Session "0..*" --> "1" Compte : compteId
+}
+
+
+note bottom of Compte
+  Le compte est lié au randonneur
+  avec son identifiant.
+  Les mots de passe et les rôles
+  servent à contrôler les accès.
+end note
+
+@enduml

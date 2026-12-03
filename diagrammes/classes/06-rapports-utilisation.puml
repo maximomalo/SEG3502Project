@@ -1,0 +1,48 @@
+
+@startuml
+title Rapports d'utilisation - CAR-HMS
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+hide empty members
+
+package "Rapports d'utilisation" {
+  class DemandeRapport <<Value Object>> {
+    +sentierId: UUID
+    +dateDebut: Date
+    +dateFin: Date
+  }
+
+  class RapportUtilisation <<Value Object>> {
+    +sentierId: UUID
+    +periodeDebut: Date
+    +periodeFin: Date
+    +nombreRandonnees: Int
+    +nombreParticipants: Int
+    +nombreAnnulations: Int
+  }
+
+
+  interface SourceStatistiques <<Domain Query>> {
+    +compterRandonnees(d: DemandeRapport): Int
+    +compterConfirmations(d: DemandeRapport): Int
+    +compterAnnulations(d: DemandeRapport): Int
+  }
+
+
+  class RapportFacade <<Facade>> {
+    +generer(d: DemandeRapport): RapportUtilisation
+  }
+
+  RapportFacade ..> SourceStatistiques
+  RapportFacade ..> DemandeRapport
+  RapportFacade ..> RapportUtilisation
+}
+
+note bottom of RapportUtilisation
+  Le nombre de participants correspond
+  aux inscriptions confirmées des
+  randonnées non annulées.
+  Le rapport ne change aucune donnée.
+end note
+
+@enduml

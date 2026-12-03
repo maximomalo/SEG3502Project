@@ -1,0 +1,50 @@
+
+@startuml
+title CU-10 - Créer une randonnée - Niveau 2
+autonumber
+actor "Organisateur" as A
+participant "RandonneeFacade" as F
+participant "RandonneurFacade" as RF
+participant "SentierFacade" as SF
+participant "RandonneeFactory" as Factory
+participant "RandonneeRepository" as Repo
+participant "EventPublisher" as Events
+
+A -> F : creer(donnees)
+activate F
+
+
+
+F -> RF : verifierCertification(organisateurId, dateDebut)
+RF --> F : certification valide ou non
+
+F -> SF : verifierOuverture(sentierId, dateDebut)
+SF --> F : informations du sentier
+
+F -> F : verifierDateLimiteEtCapacite(donnees)
+
+alt Toutes les conditions sont respectees
+
+  F -> Factory : create(donnees)
+  Factory --> F : nouvelle randonnee OUVERTE
+  F -> Repo : save(randonnee)
+  Repo --> F : randonnee enregistree
+  F -> Events : publish(RandonneeCreee)
+  F -> Events : publish(StatutRandonneeChange)
+
+  F --> A : id de la nouvelle randonnee
+
+else Une condition n'est pas respectee
+
+  F --> A : creation refusee avec raison
+
+end
+deactivate F
+note over F
+  La certification doit etre valide.
+  Le sentier doit etre disponible.
+  Les dates et la capacite doivent
+  respecter les conditions.
+end note
+
+@enduml

@@ -1,0 +1,22 @@
+
+@startuml
+title CU-05 - S'inscrire à une randonnée - Niveau 1
+autonumber
+actor "Randonneur" as A
+participant "InscrireRandonneur" as C
+participant "InscriptionFacade" as F
+
+A -> C : demander une inscription
+activate C
+
+C -> F : inscrire(randonneurId, randonneeId)
+activate F
+
+F --> C : inscription confirmee ou en attente
+deactivate F
+
+
+
+C --> A : afficher le resultat ou le refus
+deactivate C
+@enduml
