@@ -32,14 +32,34 @@ class Randonnee(
             return
         }
 
+        changerStatut(StatutRandonnee.FERMEE)
+    }
+
+    fun marquerComplete() {
+        check(statut == StatutRandonnee.OUVERTE) {
+            "Seule une randonnée ouverte peut devenir complète."
+        }
+
+        changerStatut(StatutRandonnee.COMPLETE)
+    }
+
+    fun marquerOuverte() {
+        check(statut == StatutRandonnee.COMPLETE) {
+            "Seule une randonnée complète peut être rouverte."
+        }
+
+        changerStatut(StatutRandonnee.OUVERTE)
+    }
+
+    private fun changerStatut(nouveauStatut: StatutRandonnee) {
         val ancienStatut = statut
-        statut = StatutRandonnee.FERMEE
+        statut = nouveauStatut
 
         historique.add(
             ChangementStatut(
                 id = UUID.randomUUID(),
                 ancienStatut = ancienStatut,
-                nouveauStatut = statut,
+                nouveauStatut = nouveauStatut,
                 dateHeure = ZonedDateTime.now(clock),
                 auteurId = null,
                 motif = null

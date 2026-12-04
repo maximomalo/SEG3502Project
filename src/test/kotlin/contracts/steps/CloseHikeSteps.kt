@@ -16,14 +16,18 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.UUID
 
-class CloseHikeSteps {
+class CloseHikeSteps(private val etat: EtatRandonneeScenario) {
     private val clock = Clock.fixed(
         Instant.parse("2026-10-16T16:00:00Z"),
         ZoneId.of("America/Toronto")
     )
 
     private val maintenant = ZonedDateTime.now(clock)
-    private var statutInitial = StatutRandonnee.OUVERTE
+    private var statutInitial: StatutRandonnee
+        get() = etat.statut
+        set(value) {
+            etat.statut = value
+        }
     private var dateLimite = maintenant.minusDays(1)
 
     private val repository = RandonneeRepositoryStub()
@@ -155,15 +159,19 @@ class CloseHikeSteps {
 
     @Alors("les nouvelles inscriptions sont bloquées")
     fun verifierInscriptionsBloquees() {
-        throw PendingException(
-            "À vérifier après l'implémentation de l'inscription."
+        VerificationBlocageFermeture().verifier(
+            randonnee,
+            clock,
+            annulation = false
         )
     }
 
     @Alors("les annulations d'inscription sont bloquées")
     fun verifierAnnulationsBloquees() {
-        throw PendingException(
-            "À vérifier après l'implémentation de l'annulation."
+        VerificationBlocageFermeture().verifier(
+            randonnee,
+            clock,
+            annulation = true
         )
     }
 }

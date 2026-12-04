@@ -60,4 +60,25 @@ class RandonneurFacade(
 
         return randonneur.id
     }
+
+    fun estAdmissible(id: UUID, difficulte: Int): Boolean {
+        require(difficulte in 1..4) {
+            "La difficulté doit être comprise entre 1 et 4."
+        }
+
+        val randonneur = repository.findById(id) ?: return false
+
+        if (randonneur.adhesion != StatutAdhesion.ACTIVE) {
+            return false
+        }
+
+        val rangNiveau = when (randonneur.niveau) {
+            NiveauHabilete.DEBUTANT -> 1
+            NiveauHabilete.INTERMEDIAIRE -> 2
+            NiveauHabilete.AVANCE -> 3
+            NiveauHabilete.EXPERT -> 4
+        }
+
+        return difficulte <= rangNiveau + 1
+    }
 }
