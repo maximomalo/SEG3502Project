@@ -1,16 +1,23 @@
 ﻿package stubs
 
 import application.services.EventPublisher
-import domain.hikes.RandonneeFermee
-import domain.hikes.StatutRandonneeChange
-import domain.hikers.RandonneurCree
-import domain.hikers.CodeInvitationUtilise
+import domain.hikes.*
+import domain.hikers.*
+import domain.registrations.*
+import domain.notifications.*
 
 class EventPublisherStub : EventPublisher {
     val randonneesFermees = mutableListOf<RandonneeFermee>()
     val changementsStatut = mutableListOf<StatutRandonneeChange>()
     val randonneursCrees = mutableListOf<RandonneurCree>()
     val invitationsUtilisees = mutableListOf<CodeInvitationUtilise>()
+    val inscriptionsConfirmees = mutableListOf<InscriptionConfirmee>()
+    val inscriptionsEnAttente = mutableListOf<InscriptionAjouteeAttente>()
+    val inscriptionsAnnulees = mutableListOf<InscriptionAnnulee>()
+    val positionsModifiees = mutableListOf<PositionAttenteModifiee>()
+    val notificationsCreees = mutableListOf<NotificationCreee>()
+    val notificationsEnvoyees = mutableListOf<NotificationEnvoyee>()
+    val envoisEchoues = mutableListOf<EnvoiEchoue>()
 
     override fun publish(event: RandonneeFermee) {
         randonneesFermees.add(event)
@@ -26,5 +33,33 @@ class EventPublisherStub : EventPublisher {
 
     override fun publish(event: CodeInvitationUtilise) {
         invitationsUtilisees.add(event)
+    }
+
+    override fun publish(event: InscriptionConfirmee) {
+        inscriptionsConfirmees.add(event)
+    }
+
+    override fun publish(event: InscriptionAjouteeAttente) {
+        inscriptionsEnAttente.add(event)
+    }
+
+    override fun publish(event: InscriptionAnnulee) {
+        inscriptionsAnnulees.add(event)
+    }
+
+    override fun publish(event: PositionAttenteModifiee) {
+        positionsModifiees.add(event)
+    }
+
+    override fun publish(event: NotificationCreee) {
+        notificationsCreees.add(event)
+    }
+
+    override fun publish(event: NotificationEnvoyee) {
+        notificationsEnvoyees.add(event)
+    }
+
+    override fun publish(event: EnvoiEchoue) {
+        envoisEchoues.add(event)
     }
 }

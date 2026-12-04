@@ -27,3 +27,7 @@ tasks.test {
         showStandardStreams = true
     }
 }
+
+dependencies {
+    testImplementation("io.cucumber:cucumber-picocontainer:7.20.1")
+}
