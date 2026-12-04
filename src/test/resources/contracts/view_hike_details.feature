@@ -1,4 +1,4 @@
-﻿# language: fr
+# language: fr
 Fonctionnalité: Consulter les détails d'une randonnée
   Un visiteur ou un utilisateur enregistré peut consulter
   les informations d'une randonnée sélectionnée.

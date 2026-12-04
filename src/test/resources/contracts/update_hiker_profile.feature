@@ -1,4 +1,4 @@
-﻿# language: fr
+# language: fr
 Fonctionnalité: Mise à jour du profil d'un randonneur
 
   Scénario: Modifier son propre profil

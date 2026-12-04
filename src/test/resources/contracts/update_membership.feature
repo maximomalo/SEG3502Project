@@ -1,4 +1,4 @@
-﻿# language: fr
+# language: fr
 Fonctionnalité: Mise à jour de l'adhésion
 
   Plan du scénario: Modifier le statut comme administrateur

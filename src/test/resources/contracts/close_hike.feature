@@ -1,4 +1,4 @@
-﻿# language: fr
+# language: fr
 Fonctionnalité: Fermeture automatique d'une randonnée
   Le système ferme les inscriptions et les annulations
   lorsque la date limite est atteinte.

@@ -1,4 +1,4 @@
-﻿# language: fr
+# language: fr
 Fonctionnalité: Enregistrement d'un randonneur
   Un membre du club peut créer un compte avec un code
   d'invitation valide et accepter la décharge de responsabilité.

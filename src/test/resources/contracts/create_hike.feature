@@ -1,4 +1,4 @@
-﻿# language: fr
+# language: fr
 Fonctionnalité: Création d'une randonnée
   Un organisateur approuvé peut créer une randonnée
   sur un sentier autorisé si sa certification et les données sont valides.

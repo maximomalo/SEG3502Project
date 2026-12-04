@@ -1,4 +1,4 @@
-﻿# language: fr
+# language: fr
 Fonctionnalité: Inscription à une randonnée
   Un randonneur admissible peut obtenir une place
   ou rejoindre la liste d'attente.
