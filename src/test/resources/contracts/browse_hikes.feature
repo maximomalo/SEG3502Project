@@ -1,4 +1,4 @@
-﻿# language: fr
+# language: fr
 Fonctionnalité: Parcourir les randonnées
   Un visiteur ou un utilisateur enregistré peut rechercher
   les randonnées ouvertes et complètes.

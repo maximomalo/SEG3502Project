@@ -1,4 +1,4 @@
-﻿# language: fr
+# language: fr
 Fonctionnalité: Envoi des rappels de randonnée
   Le système envoie les rappels la veille des randonnées
   aux participants dont l'inscription est confirmée.
