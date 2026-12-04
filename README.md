@@ -20,7 +20,11 @@ Le système utilise aussi les informations de la CCN pour les sentiers et un ser
 
 ## Objectif du livrable 2
 
-L'objectif de ce deuxième livrable est de compléter la conception du domaine CAR-HMS.
+Pour consulter le rapport du livrable 2 :
+
+[**Rapport du livrable 2 - Groupe 23**](https://github.com/maximomalo/SEG3502Project/blob/main/docs/Livrable_2_Groupe_23.md)
+
+Le rapport contient les hypothèses, les décisions de conception, les diagrammes UML et les explications des cas d'utilisation.
 
 Nous avons créé les diagrammes de classes pour les 7 sous-domaines ainsi que les diagrammes de séquence de niveau 1 et 2 pour les cas d'utilisation demandés.
 
