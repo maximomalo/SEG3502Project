@@ -1,4 +1,4 @@
-﻿# language: fr
+# language: fr
 Fonctionnalité: Annulation d'une randonnée
   L'organisateur responsable ou un administrateur peut annuler
   une randonnée avant son début en indiquant un motif.

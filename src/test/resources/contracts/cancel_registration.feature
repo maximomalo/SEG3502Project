@@ -1,4 +1,4 @@
-﻿# language: fr
+# language: fr
 Fonctionnalité: Annulation d'une inscription
   Un randonneur peut annuler sa propre inscription avant la date limite.
 
