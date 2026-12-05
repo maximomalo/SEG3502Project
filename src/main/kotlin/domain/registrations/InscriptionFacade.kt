@@ -141,6 +141,25 @@ class InscriptionFacade(
         }
     }
 
+    fun annulerPourRandonnee(randonneeId: UUID): List<Inscription> {
+        require(
+            randonnees.obtenir(randonneeId).statut ==
+                StatutRandonnee.ANNULEE
+        ) {
+            "La randonnée doit être annulée avant ses inscriptions."
+        }
+
+        val inscriptionsActives =
+            repository.findConfirmed(randonneeId) +
+                repository.findWaiting(randonneeId)
+
+        inscriptionsActives.forEach { inscription ->
+            enregistrerAnnulation(inscription)
+        }
+
+        return inscriptionsActives
+    }
+
     fun inscrire(
         randonneeId: UUID,
         randonneurId: UUID
@@ -231,5 +250,9 @@ class InscriptionFacade(
         notifications.notifierResultat(inscription.id)
 
         return inscription.id
+    }
+
+    fun trouverConfirmes(randonneeId: UUID): List<Inscription> {
+        return repository.findConfirmed(randonneeId)
     }
 }

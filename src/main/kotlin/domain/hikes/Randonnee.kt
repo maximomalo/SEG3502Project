@@ -25,6 +25,57 @@ class Randonnee(
     val changementsStatut: List<ChangementStatut>
         get() = historique.toList()
 
+    fun enregistrerCreation() {
+        check(statut == StatutRandonnee.OUVERTE) {
+            "Une nouvelle randonnée doit être ouverte."
+        }
+
+        check(historique.isEmpty()) {
+            "La création a déjà été enregistrée ou le statut a changé."
+        }
+
+        historique.add(
+            ChangementStatut(
+                id = UUID.randomUUID(),
+                ancienStatut = null,
+                nouveauStatut = statut,
+                dateHeure = ZonedDateTime.now(clock),
+                auteurId = organisateurId,
+                motif = null
+            )
+        )
+    }
+
+    fun annuler(motif: String, auteurId: UUID) {
+        require(motif.isNotBlank()) {
+            "Le motif d'annulation est obligatoire."
+        }
+
+        require(statut != StatutRandonnee.ANNULEE) {
+            "La randonnée est déjà annulée."
+        }
+
+        require(
+            ZonedDateTime.now(clock).isBefore(dateDebut)
+        ) {
+            "La randonnée a déjà commencé."
+        }
+
+        val ancienStatut = statut
+        statut = StatutRandonnee.ANNULEE
+
+        historique.add(
+            ChangementStatut(
+                id = UUID.randomUUID(),
+                ancienStatut = ancienStatut,
+                nouveauStatut = statut,
+                dateHeure = ZonedDateTime.now(clock),
+                auteurId = auteurId,
+                motif = motif
+            )
+        )
+    }
+
     fun fermer() {
         if (statut != StatutRandonnee.OUVERTE &&
             statut != StatutRandonnee.COMPLETE

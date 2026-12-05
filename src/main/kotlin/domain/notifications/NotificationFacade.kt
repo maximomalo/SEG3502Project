@@ -1,4 +1,4 @@
-﻿package domain.notifications
+package domain.notifications
 
 import application.services.EventPublisher
 import application.services.ServiceCourriel
@@ -13,7 +13,11 @@ class NotificationFacade(
     private val serviceCourriel: ServiceCourriel,
     private val inscriptions: InscriptionRepository,
     private val randonneurs: RandonneurRepository,
-    private val eventPublisher: EventPublisher
+    private val eventPublisher: EventPublisher,
+    private val randonneesRappels: domain.hikes.RandonneeFacade? = null,
+    private val confirmesRappels: ((UUID) -> List<domain.registrations.Inscription>)? = null,
+    private val sentiersRappels: domain.trails.SentierFacade? = null,
+    private val serviceMeteo: application.services.ServiceMeteo? = null
 ) {
     fun notifierResultat(inscriptionId: UUID) {
         val inscription = requireNotNull(
@@ -68,6 +72,115 @@ class NotificationFacade(
             randonneeId = inscription.randonneeId,
             contenu = contenu
         )
+    }
+
+    fun notifierAnnulation(
+        participants: List<domain.registrations.Inscription>,
+        motif: String
+    ) {
+        require(motif.isNotBlank()) {
+            "Le motif d'annulation est obligatoire."
+        }
+
+        participants.forEach { inscription ->
+            val randonneur = requireNotNull(
+                randonneurs.findById(inscription.randonneurId)
+            ) {
+                "Randonneur introuvable."
+            }
+
+            envoyer(
+                type = TypeNotification.ANNULATION,
+                destinataireId = randonneur.id,
+                courriel = randonneur.courriel.valeur,
+                randonneeId = inscription.randonneeId,
+                contenu = ContenuMessage(
+                    objet = "Annulation de randonnée",
+                    corps = "La randonnée ${inscription.randonneeId} " +
+                        "est annulée. Motif : $motif"
+                )
+            )
+        }
+    }
+
+    fun envoyerRappels(dateExecution: java.time.LocalDate) {
+        val facadeRandonnees = checkNotNull(randonneesRappels) {
+            "La façade des randonnées doit être configurée."
+        }
+        val trouverParticipants = checkNotNull(confirmesRappels) {
+            "La recherche des participants doit être configurée."
+        }
+        val facadeSentiers = checkNotNull(sentiersRappels) {
+            "La façade des sentiers doit être configurée."
+        }
+        val meteo = checkNotNull(serviceMeteo) {
+            "Le service météo doit être configuré."
+        }
+
+        val fuseau = java.time.ZoneId.of("America/Toronto")
+
+        facadeRandonnees.trouverRandonneesDemain(dateExecution)
+            .forEach { randonnee ->
+                val participants = trouverParticipants(randonnee.id)
+
+                if (participants.isNotEmpty()) {
+                    val sentier = requireNotNull(
+                        facadeSentiers.obtenirSentier(randonnee.sentierId)
+                    ) {
+                        "Sentier introuvable."
+                    }
+
+                    val debut = randonnee.dateDebut.withZoneSameInstant(fuseau)
+                    val point = sentier.pointDepart
+                    val descriptionPoint =
+                        "${point.nom} (${point.latitude}, ${point.longitude})"
+
+                    val previsions = try {
+                        meteo.previsions(
+                            descriptionPoint,
+                            debut.toLocalDate()
+                        )
+                    } catch (exception: Exception) {
+                        null
+                    }
+
+                    val avertissements = mutableListOf<String>()
+
+                    if (previsions?.pluie == true) {
+                        avertissements.add("Avertissement : pluie prévue.")
+                    }
+                    if (previsions?.neige == true) {
+                        avertissements.add("Avertissement : neige prévue.")
+                    }
+
+                    val corps = listOf(
+                        "Rappel : ${randonnee.titre}",
+                        "Date : ${debut.toLocalDate()}",
+                        "Heure : ${debut.toLocalTime()}",
+                        "Sentier : ${sentier.nom}",
+                        "Point de départ : $descriptionPoint"
+                    ).plus(avertissements).joinToString("\n")
+
+                    participants.forEach { inscription ->
+                        val membre = requireNotNull(
+                            randonneurs.findById(inscription.randonneurId)
+                        ) {
+                            "Randonneur introuvable."
+                        }
+
+                        envoyer(
+                            type = TypeNotification.RAPPEL,
+                            destinataireId = membre.id,
+                            courriel = membre.courriel.valeur,
+                            randonneeId = randonnee.id,
+                            contenu = ContenuMessage(
+                                objet = "Rappel de randonnée",
+                                corps = corps
+                            )
+                        )
+                    }
+                }
+            }
     }
 
     private fun envoyer(

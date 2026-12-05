@@ -1,4 +1,4 @@
-﻿package application.services
+package application.services
 
 import domain.hikes.*
 import domain.hikers.*
@@ -17,4 +17,14 @@ interface EventPublisher {
     fun publish(event: NotificationCreee)
     fun publish(event: NotificationEnvoyee)
     fun publish(event: EnvoiEchoue)
+
+    fun publish(event: ProfilRandonneurModifie)
+    fun publish(event: AdhesionModifiee)
+    fun publish(event: CertificationAjoutee)
+
+    fun publish(event: RandonneeCreee)
+
+    fun publish(event: domain.trails.SentierActualise)
+
+    fun publish(event: RandonneeAnnulee)
 }

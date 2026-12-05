@@ -1,4 +1,4 @@
-﻿package domain.trails
+package domain.trails
 
 import java.time.ZonedDateTime
 import java.util.UUID
@@ -32,6 +32,28 @@ class Sentier(
         }
         require(periodesInternes.isNotEmpty()) {
             "Au moins une période d'ouverture est obligatoire."
+        }
+    }
+
+    fun estAccessible(date: java.time.LocalDate): Boolean {
+        if (!randonneePermise) {
+            return false
+        }
+
+        val saison = when (date.monthValue) {
+            3, 4, 5 -> Saison.PRINTEMPS
+            6, 7, 8 -> Saison.ETE
+            9, 10, 11 -> Saison.AUTOMNE
+            else -> Saison.HIVER
+        }
+
+        if (saison !in saisonsInternes) {
+            return false
+        }
+
+        return periodesInternes.any { periode ->
+            !date.isBefore(periode.debut) &&
+                !date.isAfter(periode.fin)
         }
     }
 }
