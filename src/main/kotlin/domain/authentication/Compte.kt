@@ -5,12 +5,15 @@ import java.util.UUID
 class Compte(
     val id: UUID,
     val randonneurId: UUID,
-    val courriel: String,
+    courriel: String,
     val motDePasseHash: String,
     rolesInitiaux: Set<Role>,
     val actif: Boolean = true
 ) {
-    private val rolesInternes = rolesInitiaux.toSet()
+    var courriel: String = courriel
+        private set
+
+    private val rolesInternes = rolesInitiaux.toMutableSet()
 
     val roles: Set<Role>
         get() = rolesInternes.toSet()
@@ -25,5 +28,16 @@ class Compte(
         require(rolesInternes.isNotEmpty()) {
             "Un compte doit posséder au moins un rôle."
         }
+    }
+
+    fun modifierCourriel(nouveauCourriel: String) {
+        require(nouveauCourriel.isNotBlank()) {
+            "Le courriel est obligatoire."
+        }
+        courriel = nouveauCourriel
+    }
+
+    fun ajouterRole(role: Role) {
+        rolesInternes.add(role)
     }
 }

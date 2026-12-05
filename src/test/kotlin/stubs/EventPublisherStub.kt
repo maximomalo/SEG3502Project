@@ -1,4 +1,4 @@
-﻿package stubs
+package stubs
 
 import application.services.EventPublisher
 import domain.hikes.*
@@ -61,5 +61,39 @@ class EventPublisherStub : EventPublisher {
 
     override fun publish(event: EnvoiEchoue) {
         envoisEchoues.add(event)
+    }
+
+    val profilsModifies = mutableListOf<ProfilRandonneurModifie>()
+    val adhesionsModifiees = mutableListOf<AdhesionModifiee>()
+    val certificationsAjoutees = mutableListOf<CertificationAjoutee>()
+
+    override fun publish(event: ProfilRandonneurModifie) {
+        profilsModifies.add(event)
+    }
+
+    override fun publish(event: AdhesionModifiee) {
+        adhesionsModifiees.add(event)
+    }
+
+    override fun publish(event: CertificationAjoutee) {
+        certificationsAjoutees.add(event)
+    }
+
+    val randonneesCreees = mutableListOf<RandonneeCreee>()
+
+    override fun publish(event: RandonneeCreee) {
+        randonneesCreees.add(event)
+    }
+
+    val sentiersActualises = mutableListOf<domain.trails.SentierActualise>()
+
+    override fun publish(event: domain.trails.SentierActualise) {
+        sentiersActualises.add(event)
+    }
+
+    val randonneesAnnulees = mutableListOf<RandonneeAnnulee>()
+
+    override fun publish(event: RandonneeAnnulee) {
+        randonneesAnnulees.add(event)
     }
 }
