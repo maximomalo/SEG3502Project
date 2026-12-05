@@ -1,4 +1,4 @@
-﻿package stubs
+package stubs
 
 import domain.registrations.Inscription
 import domain.registrations.InscriptionRepository
@@ -33,6 +33,13 @@ class InscriptionRepositoryStub : InscriptionRepository {
                 compareBy<Inscription> { it.dateDemande.toInstant() }
                     .thenBy { it.positionAttente }
             )
+    }
+
+    override fun findConfirmed(randonneeId: UUID): List<Inscription> {
+        return inscriptions.values.filter {
+            it.randonneeId == randonneeId &&
+                it.statut == StatutInscription.CONFIRMEE
+        }
     }
 
     override fun countConfirmed(randonneeId: UUID): Int {

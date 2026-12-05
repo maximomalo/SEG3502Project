@@ -9,4 +9,6 @@ interface RandonneeRepository {
     fun save(randonnee: Randonnee)
 
     fun findForTomorrow(date: LocalDate): List<Randonnee>
+
+    fun findVisibles(criteres: CriteresRecherche): List<Randonnee>
 }

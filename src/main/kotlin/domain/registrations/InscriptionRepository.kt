@@ -1,4 +1,4 @@
-﻿package domain.registrations
+package domain.registrations
 
 import java.util.UUID
 
@@ -11,6 +11,8 @@ interface InscriptionRepository {
     ): Inscription?
 
     fun findWaiting(randonneeId: UUID): List<Inscription>
+
+    fun findConfirmed(randonneeId: UUID): List<Inscription>
 
     fun countConfirmed(randonneeId: UUID): Int
 

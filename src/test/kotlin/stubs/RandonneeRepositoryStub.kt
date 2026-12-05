@@ -29,4 +29,28 @@ class RandonneeRepositoryStub : RandonneeRepository {
             it.dateDebut.withZoneSameInstant(fuseau).toLocalDate() == demain
         }
     }
+
+    override fun findVisibles(
+        criteres: domain.hikes.CriteresRecherche
+    ): List<Randonnee> {
+        val fuseau = java.time.ZoneId.of("America/Toronto")
+
+        return randonnees.values.filter { randonnee ->
+            val visible =
+                randonnee.statut == domain.hikes.StatutRandonnee.OUVERTE ||
+                    randonnee.statut == domain.hikes.StatutRandonnee.COMPLETE
+
+            val bonSentier =
+                criteres.sentierId == null ||
+                    randonnee.sentierId == criteres.sentierId
+
+            val bonneDate =
+                criteres.date == null ||
+                    randonnee.dateDebut
+                        .withZoneSameInstant(fuseau)
+                        .toLocalDate() == criteres.date
+
+            visible && bonSentier && bonneDate
+        }
+    }
 }
