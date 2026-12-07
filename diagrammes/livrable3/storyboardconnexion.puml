@@ -1,0 +1,29 @@
+@startuml
+left to right direction
+
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #555555
+
+skinparam state {
+    BackgroundColor #F2F2F2
+    BorderColor #555555
+    FontColor black
+}
+
+state "Liste des randonnées\n\nBouton Connexion" as A
+state "Formulaire de connexion\n\nCourriel\nMot de passe" as B
+state C <<choice>>
+state "Liste des randonnées\n\nMenu selon le rôle" as D
+state "Formulaire de connexion\n\nMessage d'erreur" as E
+
+A -right-> B
+B -right-> C : Vérifier les identifiants
+C -right-> D : Valides
+C -down-> E : Invalides
+E -left-> B : Réessayer
+
+@enduml

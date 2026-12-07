@@ -1,0 +1,46 @@
+@startuml
+top to bottom direction
+
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #555555
+skinparam nodesep 70
+skinparam ranksep 60
+skinparam linetype polyline
+
+skinparam state {
+    BackgroundColor #F2F2F2
+    BorderColor #555555
+    FontColor black
+}
+
+state "Vue 1 : Liste des randonnées\n\nRandonnée 1\nRandonnée 2\n[Voir les détails]" as A
+
+state "Vue 2 : Détails de la randonnée\n\nSentier, date et niveau\nÉtat des places\n[S'inscrire]" as B
+
+state C <<choice>>
+
+state "Vue 3 : Détails de la randonnée\n\nMessage d'erreur\nInscription refusée" as D
+
+state E <<choice>>
+
+state "Vue 4 : Confirmation\n\nInscription confirmée\n[Retour aux randonnées]" as F
+
+state "Vue 5 : Confirmation\n\nAjout à la liste d'attente\n[Retour aux randonnées]" as G
+
+A -down-> B : Voir les détails
+B -down-> C : Cliquer sur S'inscrire
+
+C -left-> D : Non admissible
+C -down-> E : Admissible
+
+E -down-> F : Place disponible
+E -right-> G : Aucune place
+
+F -[norank]-> A : Retour
+G -[norank]-> A : Retour
+
+@enduml
