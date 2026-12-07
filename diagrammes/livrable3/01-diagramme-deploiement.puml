@@ -1,0 +1,49 @@
+@startuml
+
+
+ title Déploiement de CAR-HMS
+ skinparam shadowing false
+
+
+ node "Appareil utilisateur" {
+ artifact "Navigateur Web" as Browser
+ }
+
+ node "Machine hôte" {
+ node "Docker Compose" {
+ node "Frontend <<container>>" as Front {
+ artifact "Angular / TypeScript" as Angular
+ }
+ node "Backend <<container>>" as Back {
+ artifact "Kotlin / Spring Boot" as API
+ component "Planificateur" as Timer
+ }
+ node "Persistance <<container>>" as DB {
+ database "Base de données" as Data
+ }
+ storage "Volume de données" as Volume
+ Data -- Volume
+ API -- Data : Accès aux données
+ Timer --> API : Commandes applicatives
+ }
+
+ }
+ cloud "Services externes" {
+ component "Météo" as Weather
+ component "Courriel" as Mail
+ component "Données CCN" as NCC
+ }
+
+
+
+ Browser --> Front : HTTP / chargement SPA
+ Browser --> Back : HTTP / API Web
+ API --> Weather : Prévisions
+ API --> Mail : Notifications
+ API ..> NCC : API ou réplication
+ note bottom of DB
+ Configuration et ports à confirmer 
+ selon le fichier Compose final.
+ end note
+
+@enduml
