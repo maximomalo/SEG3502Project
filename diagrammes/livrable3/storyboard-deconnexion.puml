@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam roundCorner 8
+skinparam ArrowColor #555555
+
+skinparam rectangle {
+    BackgroundColor #F2F2F2
+    BorderColor #555555
+    FontColor black
+}
+
+rectangle "Vue connectée\n\nMenu utilisateur" as A
+rectangle "Déconnexion\n\nCliquer sur Déconnexion" as B
+rectangle "Page des randonnées\n\nListe publique des randonnées\nBouton Connexion" as C
+
+A --> B
+B --> C
+
+@enduml

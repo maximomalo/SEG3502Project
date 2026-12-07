@@ -1,0 +1,54 @@
+@startsalt
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+
+{+
+  {*
+    <b>CAR-HMS</b> | Randonnées | Profil | [Connexion / Déconnexion]
+  }
+
+  {
+    .
+    <b>Rechercher une randonnée</b>
+    .
+    "Rechercher un sentier        " | "jj/mm/aaaa" | ^Niveau^ | [Rechercher]
+    .
+  }
+
+  {+
+    <b>Randonnées disponibles</b>
+    --
+    {
+      {+
+        <b>Randonnée 1</b>
+        --
+        Sentier : Sentier A
+        Date : 12 décembre 2026
+        Niveau : Débutant
+        .
+        <color:green>Places disponibles</color>
+        .
+        [Voir les détails]
+      } | {+
+        <b>Randonnée 2</b>
+        --
+        Sentier : Sentier B
+        Date : 15 décembre 2026
+        Niveau : Intermédiaire
+        .
+        <color:orange>Liste d'attente</color>
+        .
+        [Voir les détails]
+      }
+    }
+  }
+
+  {
+    .
+    <b>Actions selon le rôle</b>
+    [Créer une randonnée] | [Rapports]
+    .
+  }
+}
+@endsalt
