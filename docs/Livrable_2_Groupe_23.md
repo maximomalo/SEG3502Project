@@ -246,6 +246,8 @@ Pour ce travail nous avons utilisé Chatgpt GPT-6 pour corriger les fautes d’o
 
 Pour le code nous avons aussi utilisé Chatgpt lorsque nous avions des erreurs que nous ne comprenions pas. Il nous a aidés à trouver les problèmes et à proposer des corrections. Nous avons ensuite vérifié les solutions et testé le code pour nous assurer que tout fonctionnait.
 
+
+Aussi onta a intégré le code progressivement et vérifié sa compilation avec Gradle. Nous avons ensuite exécuté les scénarios séparément, puis l’ensemble des tests avec .\gradlew.bat clean test, qui s’est terminé avec succès.
 ## 7. Références
 
 1. Kalala, K. (2026). *Système de gestion des événements de randonnée du Cairn (CAR-HMS) – Document des exigences initiales, CAR-Req-01*. Université d’Ottawa. Référence déjà indiquée dans notre livrable 1.
