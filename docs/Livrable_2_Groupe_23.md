@@ -255,6 +255,5 @@ Aussi onta a intégré le code progressivement et vérifié sa compilation avec 
 3. Somé, S. (2026). *Vue de Concurrence* et *Vue de Déploiement*. Supports de cours fournis. Ces notes portent sur des vues architecturales.
 4. PlantUML. (2026). Documentation officielle de PlantUML. https://plantuml.com/fr/ Utilisée pour créer les diagrammes de classes et les diagrammes de séquence UML.
 
-## 8. Bonus : intégration continue
 
 
