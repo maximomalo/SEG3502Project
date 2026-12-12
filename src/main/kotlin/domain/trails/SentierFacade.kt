@@ -1,4 +1,4 @@
-﻿package domain.trails
+package domain.trails
 
 import application.services.EventPublisher
 import application.services.SourceSentiersCCN
@@ -54,5 +54,9 @@ class SentierFacade(
         }
 
         return true
+    }
+
+    fun lister(): List<Sentier> {
+        return repository.findAll()
     }
 }

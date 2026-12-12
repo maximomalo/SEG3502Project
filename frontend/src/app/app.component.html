@@ -1,0 +1,165 @@
+<header>
+  <h1>Cairn — Club de randonnée</h1>
+  <p>Gestion des randonnées et des inscriptions</p>
+  <nav aria-label="Navigation principale">
+    <button (click)="navigate('hikes')" [disabled]="busy()">Randonnées</button>
+    @if (!user()) {
+      <button (click)="navigate('login')" [disabled]="busy()">Connexion</button>
+      <button (click)="navigate('signup')" [disabled]="busy()">Créer un compte</button>
+    } @else {
+      <button (click)="navigate('registrations')" [disabled]="busy()">Mes inscriptions</button>
+      <button (click)="navigate('profile')" [disabled]="busy()">Mon profil</button>
+      @if (has('ORGANISATEUR')) { <button (click)="navigate('create')" [disabled]="busy()">Créer une randonnée</button> }
+      @if (canManage()) { <button (click)="navigate('managed')" [disabled]="busy()">Gérer les randonnées</button> }
+      @if (has('ADMINISTRATEUR')) { <button (click)="navigate('admin')" [disabled]="busy()">Administration</button> }
+      <button (click)="logout()" [disabled]="busy()">Déconnexion</button>
+    }
+  </nav>
+  @if (user(); as u) { <p>Connecté : {{u.email}} — {{u.roles.join(', ')}}</p> }
+</header>
+<main>
+  @if (busy()) { <p role="status">Chargement…</p> }
+  @if (message()) { <p class="success" role="status">{{message()}}</p> }
+  @if (error()) { <p class="error" role="alert">{{error()}}</p> }
+
+  @if (page() === 'login') {
+    <section><h2>Connexion</h2>
+      <form #form1="ngForm" (ngSubmit)="form1.valid && login()"><fieldset [disabled]="busy()">
+        <label>Courriel <input name="email" type="email" [(ngModel)]="loginForm.email" required autocomplete="username"></label>
+        <label>Mot de passe <input name="password" type="password" [(ngModel)]="loginForm.password" required autocomplete="current-password"></label>
+        <button type="submit" [disabled]="busy() || form1.invalid">Se connecter</button>
+      </fieldset></form>
+    </section>
+  }
+  @if (page() === 'signup') {
+    <section><h2>Créer un compte</h2>
+      <form #form2="ngForm" (ngSubmit)="form2.valid && registerAccount()"><fieldset [disabled]="busy()">
+        <label>Code d’invitation <input name="invitation" [(ngModel)]="signup.invitationCode" required></label>
+        <label>Prénom <input name="firstName" [(ngModel)]="signup.firstName" required maxlength="90"></label>
+        <label>Nom <input name="lastName" [(ngModel)]="signup.lastName" required maxlength="90"></label>
+        <label>Courriel <input name="email" type="email" [(ngModel)]="signup.email" required maxlength="320" autocomplete="username"></label>
+        <label>Mot de passe <input name="password" type="password" [(ngModel)]="signup.password" required maxlength="72" autocomplete="new-password"></label>
+        <label>Date de naissance <input name="birth" type="date" [(ngModel)]="signup.birthDate" required [max]="today()"></label>
+        <label>Niveau <select name="level" [(ngModel)]="signup.skillLevel">@for (l of levels; track l) { <option [value]="l">{{label(l)}}</option> }</select></label>
+        <label>Nom du tuteur (obligatoire pour un mineur) <input name="guardian" [(ngModel)]="signup.guardianName" maxlength="200"></label>
+        <h3>Contact d’urgence</h3>
+        <label>Nom <input name="contactName" [(ngModel)]="signup.emergencyContactName" required maxlength="200"></label>
+        <label>Téléphone <input name="phone" type="tel" [(ngModel)]="signup.emergencyContactPhone" required maxlength="50"></label>
+        <label>Lien avec vous <input name="relationship" [(ngModel)]="signup.emergencyContactRelationship" required maxlength="100"></label>
+        <p>Décharge : je reconnais les risques liés à la randonnée et j’accepte la décharge de responsabilité du club. Pour un mineur, le tuteur identifié doit l’accepter.</p>
+        <label class="check"><input name="waiver" type="checkbox" [(ngModel)]="signup.waiverAccepted" required> J’accepte la décharge de responsabilité.</label>
+        <button type="submit" [disabled]="busy() || form2.invalid">Créer mon compte</button>
+      </fieldset></form>
+    </section>
+  }
+  @if (page() === 'hikes') {
+    <section><h2>Randonnées</h2>
+      @if (!user()) { <p>Les visiteurs peuvent consulter les randonnées ouvertes. Connectez-vous pour vous inscrire.</p> }
+      <form #form3="ngForm" (ngSubmit)="form3.valid && run(loadHikes.bind(this))"><fieldset [disabled]="busy()">
+        <label>Sentier <select name="trail" [(ngModel)]="filters.trailId"><option value="">Tous</option>
+          @if (user()) { @for (t of trails(); track t.id) { <option [value]="t.id">{{t.nom}}</option> } }
+          @else { @for (h of hikes(); track h.id) { <option [value]="h.sentierId">{{h.nomSentier}}</option> } }
+        </select></label>
+        <label>Date <input name="date" type="date" [(ngModel)]="filters.date"></label>
+        <label>Difficulté <select name="difficulty" [(ngModel)]="filters.difficulty"><option value="">Toutes</option>@for (d of difficulties; track d) { <option [value]="d">{{label(d)}}</option> }</select></label>
+        @if (user()) { <label class="check"><input name="match" type="checkbox" [(ngModel)]="filters.matchSkillLevel"> Uniquement mon niveau</label> }
+        <button type="submit" [disabled]="busy() || form3.invalid">Rechercher</button>
+      </fieldset></form>
+      <div class="table-wrap"><table><thead><tr><th>Titre</th><th>Sentier</th><th>Début</th><th>Difficulté</th><th>Statut</th><th>Places</th><th>Actions</th></tr></thead><tbody>
+        @for (h of hikes(); track h.id) { <tr><td>{{h.titre}}</td><td>{{h.nomSentier}}</td><td>{{h.dateDebut | date:'yyyy-MM-dd HH:mm'}}</td><td>{{label(h.difficulte)}}</td><td>{{h.statut}}</td><td>{{h.placesDisponibles}}</td><td>
+          <button (click)="showDetails(h.id)" [disabled]="busy()">Détails</button>
+          @if (user()) { <button (click)="registerHike(h.id)" [disabled]="busy()">S’inscrire</button> }
+        </td></tr> } @empty { <tr><td colspan="7">Aucune randonnée pour ces critères.</td></tr> }
+      </tbody></table></div>
+      @if (details(); as h) { <article><h3>{{h.titre}}</h3><p>{{h.description}}</p>
+        <p>Organisateur : {{h.nomOrganisateur}}. Durée : {{h.duree}} minutes. Capacité : {{h.capacite}}.</p>
+        <p>Début : {{h.dateDebut | date:'yyyy-MM-dd HH:mm'}}. Date limite : {{h.dateLimite | date:'yyyy-MM-dd HH:mm'}}.</p>
+        @if (h.pointDepart; as point) { <p>Point de rencontre : {{point.nom}} ({{point.latitude}}, {{point.longitude}}).</p> }
+        <button (click)="details.set(null)">Fermer les détails</button>
+      </article> }
+    </section>
+  }
+  @if (user() && page() === 'registrations') {
+    <section><h2>Mes inscriptions et historique</h2><button (click)="navigate('registrations')" [disabled]="busy()">Actualiser</button>
+      <div class="table-wrap"><table><thead><tr><th>Randonnée</th><th>Début</th><th>Statut de randonnée</th><th>Inscription</th><th>Position</th><th>Action</th></tr></thead><tbody>
+      @for (r of registrations(); track r.id) { <tr><td>{{r.hikeTitle}}</td><td>{{r.hikeStart | date:'yyyy-MM-dd HH:mm'}}</td><td>{{r.hikeStatus}}</td><td>{{label(r.status)}}</td><td>{{r.waitingPosition ?? '—'}}</td><td>
+        @if (canCancelRegistration(r)) { <button (click)="cancelRegistration(r.id)" [disabled]="busy()">Annuler mon inscription</button> }
+      </td></tr> } @empty { <tr><td colspan="6">Aucune inscription.</td></tr> }
+      </tbody></table></div>
+    </section>
+  }
+  @if (user() && page() === 'profile') {
+    <section><h2>Mon profil</h2>
+      @if (profile(); as p) { <p>Adhésion : {{p.membershipStatus}}</p> }
+      <form #form4="ngForm" (ngSubmit)="form4.valid && saveProfile()"><fieldset [disabled]="busy()">
+        <label>Prénom <input name="first" [(ngModel)]="profileForm.firstName" required maxlength="90"></label>
+        <label>Nom <input name="last" [(ngModel)]="profileForm.lastName" required maxlength="90"></label>
+        <label>Courriel <input name="email" type="email" [(ngModel)]="profileForm.email" required maxlength="320"></label>
+        <label>Niveau <select name="level" [(ngModel)]="profileForm.skillLevel">@for (l of levels; track l) { <option [value]="l">{{label(l)}}</option> }</select></label>
+        <button type="submit" [disabled]="busy() || form4.invalid">Enregistrer</button>
+      </fieldset></form>
+    </section>
+  }
+  @if (has('ORGANISATEUR') && page() === 'create') {
+    <section><h2>Créer une randonnée</h2><p>Les dates utilisent le fuseau horaire de votre navigateur. La date limite doit être située entre 14 jours avant le départ et le départ, sans être passée.</p>
+      <form #form5="ngForm" (ngSubmit)="form5.valid && createHike()"><fieldset [disabled]="busy()">
+        <label>Sentier <select name="trail" [(ngModel)]="createForm.trailId" required><option value="">Choisir</option>@for (t of trails(); track t.id) { <option [value]="t.id">{{t.nom}} — {{label(t.difficulte)}}</option> }</select></label>
+        <label>Titre <input name="title" [(ngModel)]="createForm.title" required maxlength="250"></label>
+        <label>Description <textarea name="description" [(ngModel)]="createForm.description" required></textarea></label>
+        <label>Début <input name="start" type="datetime-local" [(ngModel)]="createForm.startDateTime" required></label>
+        <label>Durée (minutes) <input name="duration" type="number" [(ngModel)]="createForm.durationMinutes" min="1" max="100000" required></label>
+        <label>Capacité <input name="capacity" type="number" [(ngModel)]="createForm.capacity" min="1" max="100000" required></label>
+        <label>Date limite d’inscription <input name="deadline" type="datetime-local" [(ngModel)]="createForm.registrationDeadline" required></label>
+        <button type="submit" [disabled]="busy() || form5.invalid">Créer la randonnée</button>
+      </fieldset></form>
+    </section>
+  }
+  @if (canManage() && page() === 'managed') {
+    <section><h2>Gestion des randonnées</h2><p>Les organisateurs voient leurs randonnées. Les administrateurs voient toutes les randonnées.</p>
+      <div class="table-wrap"><table><thead><tr><th>Titre</th><th>Sentier</th><th>Début</th><th>Statut</th><th>Action</th></tr></thead><tbody>
+      @for (h of managed(); track h.id) { <tr><td>{{h.title}}</td><td>{{h.trailName}}</td><td>{{h.start | date:'yyyy-MM-dd HH:mm'}}</td><td>{{h.status}}</td><td>
+        @if (canCancelHike(h)) { <button (click)="cancelHike(h.id)" [disabled]="busy()">Annuler la randonnée</button> }
+      </td></tr> } @empty { <tr><td colspan="5">Aucune randonnée.</td></tr> }
+      </tbody></table></div>
+    </section>
+  }
+  @if (has('ADMINISTRATEUR') && page() === 'admin') {
+    <section><h2>Administration des membres</h2>
+      <label>Membre <select [ngModel]="selectedMember" (ngModelChange)="chooseMember($event)" [disabled]="busy()"><option value="">Choisir</option>@for (m of members(); track m.id) { <option [value]="m.id">{{m.name}} — {{m.email}}</option> }</select></label>
+      @if (selectedMemberData(); as m) {
+        <p>Niveau : {{label(m.skillLevel)}}. Adhésion : {{m.membershipStatus}}.</p>
+        <form #form6="ngForm" (ngSubmit)="form6.valid && saveMembership()"><fieldset [disabled]="busy()">
+          <label>Adhésion <select name="membership" [(ngModel)]="membershipStatus"><option>ACTIVE</option><option>EXPIREE</option><option>SUSPENDUE</option></select></label>
+          <button type="submit" [disabled]="busy() || form6.invalid">Modifier l’adhésion</button>
+        </fieldset></form>
+        <h3>Certifications</h3><ul>@for (c of m.certifications; track c.number) { <li>{{c.number}} — {{label(c.level)}} — du {{c.issueDate}} au {{c.expirationDate}}</li> } @empty { <li>Aucune certification.</li> }</ul>
+        <form #form7="ngForm" (ngSubmit)="form7.valid && addCertification()"><fieldset [disabled]="busy()"><legend>Ajouter une certification d’organisateur</legend>
+          <label>Numéro <input name="number" [(ngModel)]="certification.certificationNumber" required maxlength="100"></label>
+          <label>Date de délivrance <input name="issue" type="date" [(ngModel)]="certification.issueDate" required></label>
+          <label>Date d’expiration <input name="expiry" type="date" [(ngModel)]="certification.expirationDate" required></label>
+          <label>Niveau <select name="level" [(ngModel)]="certification.organizerLevel">@for (l of levels; track l) { <option [value]="l">{{label(l)}}</option> }</select></label>
+          <button type="submit" [disabled]="busy() || form7.invalid">Ajouter la certification</button>
+        </fieldset></form>
+      }
+    </section>
+    <section><h2>Rapport d’utilisation d’un sentier</h2>
+      <form #form8="ngForm" (ngSubmit)="form8.valid && generateReport()"><fieldset [disabled]="busy()">
+        <label>Sentier <select name="trail" [(ngModel)]="reportForm.trailId" required><option value="">Choisir</option>@for (t of trails(); track t.id) { <option [value]="t.id">{{t.nom}}</option> }</select></label>
+        <label>Du <input name="start" type="date" [(ngModel)]="reportForm.start" required></label>
+        <label>Au (inclus) <input name="end" type="date" [(ngModel)]="reportForm.end" required></label>
+        <button type="submit" [disabled]="busy() || form8.invalid">Générer le rapport</button>
+      </fieldset></form>
+      @if (report(); as r) { <p>Période : {{r.periodeDebut}} au {{r.periodeFin}}.</p><table><thead><tr><th>Randonnées</th><th>Participants confirmés</th><th>Randonnées annulées</th></tr></thead><tbody><tr><td>{{r.nombreRandonnees}}</td><td>{{r.nombreParticipants}}</td><td>{{r.nombreAnnulations}}</td></tr></tbody></table> }
+    </section>
+    <section><h2>Tâches automatiques — déclenchement manuel</h2>
+      <p>Les fermetures sont vérifiées chaque minute. Les rappels sont envoyés chaque jour à 8 h, heure de Toronto.</p>
+      <button (click)="closeDue()" [disabled]="busy()">Fermer les randonnées arrivées à échéance</button>
+      <form #form9="ngForm" (ngSubmit)="form9.valid && sendReminders()"><fieldset [disabled]="busy()">
+        <label>Date d’exécution des rappels <input name="execution" type="date" [(ngModel)]="reminderDate" required></label>
+        <p>Les rappels concernent les randonnées du lendemain de cette date. Un nouvel envoi manuel peut envoyer un autre courriel.</p>
+        <button type="submit" [disabled]="busy() || form9.invalid">Envoyer les rappels</button>
+      </fieldset></form>
+    </section>
+  }
+</main>
+<footer><p>CAR-HMS — Projet universitaire. Les heures affichées utilisent le fuseau horaire de votre navigateur.</p></footer>

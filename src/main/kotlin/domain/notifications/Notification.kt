@@ -1,4 +1,4 @@
-﻿package domain.notifications
+package domain.notifications
 
 import java.time.Clock
 import java.time.ZonedDateTime
@@ -11,12 +11,14 @@ class Notification(
     val type: TypeNotification,
     val contenu: ContenuMessage,
     val dateCreation: ZonedDateTime,
-    private val clock: Clock = Clock.systemUTC()
+    private val clock: Clock = Clock.systemUTC(),
+    statutInitial: StatutEnvoi = StatutEnvoi.EN_ATTENTE,
+    tentativesInitiales: List<TentativeEnvoi> = emptyList()
 ) {
-    var statut: StatutEnvoi = StatutEnvoi.EN_ATTENTE
+    var statut: StatutEnvoi = statutInitial
         private set
 
-    private val tentativesInternes = mutableListOf<TentativeEnvoi>()
+    private val tentativesInternes = tentativesInitiales.toMutableList()
 
     val tentatives: List<TentativeEnvoi>
         get() = tentativesInternes.toList()

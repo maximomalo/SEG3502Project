@@ -1,4 +1,4 @@
-﻿package domain.registrations
+package domain.registrations
 
 import java.time.Clock
 import java.time.ZonedDateTime
@@ -11,7 +11,8 @@ class Inscription(
     val dateDemande: ZonedDateTime,
     statutInitial: StatutInscription,
     positionInitiale: Int? = null,
-    private val clock: Clock = Clock.systemUTC()
+    private val clock: Clock = Clock.systemUTC(),
+    historiqueInitial: List<HistoriqueInscription> = emptyList()
 ) {
     var statut: StatutInscription = statutInitial
         private set
@@ -19,7 +20,7 @@ class Inscription(
     var positionAttente: Int? = positionInitiale
         private set
 
-    private val historique = mutableListOf<HistoriqueInscription>()
+    private val historique = historiqueInitial.toMutableList()
 
     val changementsStatut: List<HistoriqueInscription>
         get() = historique.toList()

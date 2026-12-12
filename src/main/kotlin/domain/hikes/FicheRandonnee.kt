@@ -1,4 +1,4 @@
-﻿package domain.hikes
+package domain.hikes
 
 import domain.trails.Difficulte
 import java.time.ZonedDateTime
@@ -18,5 +18,6 @@ data class FicheRandonnee(
     val difficulte: Difficulte,
     val organisateurId: UUID,
     val nomOrganisateur: String?,
-    val placesDisponibles: Int
+    val placesDisponibles: Int,
+    val pointDepart: domain.trails.PointDepart? = null
 )

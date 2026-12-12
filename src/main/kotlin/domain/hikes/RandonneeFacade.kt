@@ -315,7 +315,8 @@ class RandonneeFacade(
             placesDisponibles = (
                 randonnee.capacite -
                     depotInscriptions.countConfirmed(randonnee.id)
-                ).coerceAtLeast(0)
+                ).coerceAtLeast(0),
+            pointDepart = sentier.pointDepart
         )
     }
 

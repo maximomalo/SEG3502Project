@@ -1,4 +1,4 @@
-﻿package infrastructure.persistence
+package infrastructure.persistence
 
 import domain.hikers.CodeInvitation
 import domain.hikers.InvitationRepository
@@ -13,7 +13,7 @@ class JdbcInvitationRepository(
 
     override fun findByCode(code: String): CodeInvitation? {
         return jdbc.query(
-            "SELECT code, utilise FROM invitations WHERE code = ?",
+            "SELECT code, utilise FROM invitations WHERE code = ? FOR UPDATE",
             { rs, _ ->
                 CodeInvitation(
                     code = rs.getString("code"),

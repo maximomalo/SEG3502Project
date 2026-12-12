@@ -1,4 +1,4 @@
-﻿plugins {
+plugins {
     kotlin("jvm") version "2.2.20"
     kotlin("plugin.spring") version "2.2.20"
     id("org.springframework.boot") version "3.5.16"
@@ -47,4 +47,44 @@ dependencies {
 dependencies {
     implementation("org.flywaydb:flyway-core")
     runtimeOnly("org.flywaydb:flyway-database-postgresql")
+}
+
+dependencies {
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+}
+
+tasks.test {
+    exclude("**/*IntegrationTest.class")
+}
+
+tasks.register<Test>("integrationTest") {
+    description = "Vérifie les adaptateurs avec PostgreSQL."
+    group = "verification"
+
+    testClassesDirs = sourceSets["test"].output.classesDirs
+    classpath = sourceSets["test"].runtimeClasspath
+
+    include("**/*IntegrationTest.class")
+    useJUnit()
+
+    testLogging {
+        events("passed", "skipped", "failed")
+    }
+}
+
+dependencies {
+    implementation("org.springframework.security:spring-security-crypto")
+}
+
+dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-security")
+}
+
+dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-mail")
+}
+
+
+tasks.bootJar {
+    archiveFileName.set("cairn.jar")
 }

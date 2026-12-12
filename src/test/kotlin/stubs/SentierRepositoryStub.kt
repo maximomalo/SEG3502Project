@@ -1,4 +1,4 @@
-﻿package stubs
+package stubs
 
 import domain.trails.Sentier
 import domain.trails.SentierRepository
@@ -13,5 +13,9 @@ class SentierRepositoryStub : SentierRepository {
 
     override fun save(sentier: Sentier) {
         sentiers[sentier.id] = sentier
+    }
+
+    override fun findAll(): List<Sentier> {
+        return sentiers.values.toList()
     }
 }
