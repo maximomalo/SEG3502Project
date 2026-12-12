@@ -24,9 +24,14 @@ class InscriptionFacade(
         inscriptionId: UUID,
         randonneurId: UUID
     ) {
-        val inscription = requireNotNull(
-            repository.findById(inscriptionId)
-        ) {
+        val reference = requireNotNull(repository.findById(inscriptionId)) {
+            "Inscription introuvable."
+        }
+        require(reference.randonneurId == randonneurId) {
+            "Vous ne pouvez annuler que votre propre inscription."
+        }
+        randonnees.verifierAvantDateLimite(reference.randonneeId)
+        val inscription = requireNotNull(repository.findById(inscriptionId)) {
             "Inscription introuvable."
         }
 

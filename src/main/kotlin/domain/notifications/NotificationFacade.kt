@@ -17,7 +17,8 @@ class NotificationFacade(
     private val randonneesRappels: domain.hikes.RandonneeFacade? = null,
     private val confirmesRappels: ((UUID) -> List<domain.registrations.Inscription>)? = null,
     private val sentiersRappels: domain.trails.SentierFacade? = null,
-    private val serviceMeteo: application.services.ServiceMeteo? = null
+    private val serviceMeteo: application.services.ServiceMeteo? = null,
+    private val fournirRandonneesRappels: (() -> domain.hikes.RandonneeFacade)? = null
 ) {
     fun notifierResultat(inscriptionId: UUID) {
         val inscription = requireNotNull(
@@ -104,7 +105,9 @@ class NotificationFacade(
     }
 
     fun envoyerRappels(dateExecution: java.time.LocalDate) {
-        val facadeRandonnees = checkNotNull(randonneesRappels) {
+        val facadeRandonnees = checkNotNull(
+            randonneesRappels ?: fournirRandonneesRappels?.invoke()
+        ) {
             "La façade des randonnées doit être configurée."
         }
         val trouverParticipants = checkNotNull(confirmesRappels) {

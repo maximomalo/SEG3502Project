@@ -182,6 +182,8 @@ class RandonneurFacade(
         val organisateur = repository.findById(organisateurId)
             ?: return false
 
+        if (organisateur.adhesion != StatutAdhesion.ACTIVE) return false
+
         return organisateur.certifications.any { certification ->
             val niveau = when (certification.niveauOrganisateur) {
                 NiveauHabilete.DEBUTANT -> 1

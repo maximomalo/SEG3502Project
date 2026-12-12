@@ -15,12 +15,13 @@ class Randonnee(
     val capacite: Int,
     val dateLimite: ZonedDateTime,
     statutInitial: StatutRandonnee = StatutRandonnee.OUVERTE,
-    private val clock: Clock = Clock.systemUTC()
+    private val clock: Clock = Clock.systemUTC(),
+    historiqueInitial: List<ChangementStatut> = emptyList()
 ) {
     var statut: StatutRandonnee = statutInitial
         private set
 
-    private val historique = mutableListOf<ChangementStatut>()
+    private val historique = historiqueInitial.toMutableList()
 
     val changementsStatut: List<ChangementStatut>
         get() = historique.toList()

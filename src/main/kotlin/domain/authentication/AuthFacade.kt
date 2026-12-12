@@ -101,6 +101,25 @@ class AuthFacade(
         }
     }
 
+    fun authentifier(
+        courriel: String,
+        motDePasse: String
+    ): Compte? {
+        val compte = repository.findByCourriel(courriel)
+            ?: return null
+
+        if (
+            !serviceHachage.verifier(
+                motDePasse,
+                compte.motDePasseHash
+            )
+        ) {
+            return null
+        }
+
+        return compte.takeIf { it.actif }
+    }
+
     fun autoriser(compteId: UUID, role: Role): Boolean {
         val compte = repository.findById(compteId) ?: return false
 
