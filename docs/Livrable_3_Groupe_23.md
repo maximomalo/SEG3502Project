@@ -185,7 +185,6 @@ Pour le code nous avons aussi utilisé Chatgpt lorsque nous avions des erreurs q
 
 Pour vérifier les résultats, nous comparons les explications et les diagrammes avec les notes de cours, les exigences du projet et notre implémentation. Nous devons aussi vérifier les corrections du code en exécutant les tests et en utilisant l’application.
 
-J’ai utilisé ChatGPT 5.5 pour corriger une partie importante du code, des tests et de l’interface du livrable 3. J’ai vérifié les résultats avec les tests Gradle et des essais dans le navigateur.
 
 ## 7. Démonstration
 
