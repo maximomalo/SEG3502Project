@@ -185,6 +185,7 @@ Pour le code nous avons aussi utilisé Chatgpt lorsque nous avions des erreurs q
 
 Pour vérifier les résultats, nous comparons les explications et les diagrammes avec les notes de cours, les exigences du projet et notre implémentation. Nous devons aussi vérifier les corrections du code en exécutant les tests et en utilisant l’application.
 
+
 ## 7. Démonstration
 
 La vidéo présentera les cas d’utilisation de CAR-HMS ainsi que le comportement du système lorsque le service météo est indisponible.

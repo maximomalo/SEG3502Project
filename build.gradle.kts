@@ -88,3 +88,22 @@ dependencies {
 tasks.bootJar {
     archiveFileName.set("cairn.jar")
 }
+
+dependencies {
+    testImplementation("io.cucumber:cucumber-java:7.20.1")
+    testImplementation("io.cucumber:cucumber-junit:7.20.1")
+    testImplementation("junit:junit:4.13.2")
+}
+
+tasks.test {
+    useJUnit()
+
+    testLogging {
+        events("passed", "skipped", "failed")
+        showStandardStreams = true
+    }
+}
+
+dependencies {
+    testImplementation("io.cucumber:cucumber-picocontainer:7.20.1")
+}
