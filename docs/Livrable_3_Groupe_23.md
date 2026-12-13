@@ -137,7 +137,7 @@ Notre diagramme de déploiement présente les différents éléments de notre sy
 - Frontend : utilise Angular et TypeScript avec Nginx pour afficher l’interface utilisateur et communiquer avec le backend.
 - Backend : utilise Kotlin, Java 21 et Spring Boot pour traiter les demandes, exécuter les commandes applicatives et communiquer avec la base de données.
 - Base de données : utilise PostgreSQL 17 pour conserver les informations des randonneurs, des randonnées et des inscriptions. Nous utilisons aussi Flyway pour gérer la structure de la base de données.
-- **Planificateur : se trouve dans le backend et permet de fermer les randonnées et d’envoyer les rappels automatiquement.
+- Planificateur : se trouve dans le backend et permet de fermer les randonnées et d’envoyer les rappels automatiquement.
 - Mailpit : permet de recevoir et de consulter les courriels envoyés par notre application pendant les tests.
 - Services externes : permettent de récupérer les informations météorologiques et les données des sentiers de la CCN.
 
