@@ -1,49 +1,49 @@
 @startuml
 
+title Déploiement de CAR-HMS
+skinparam shadowing false
+node "Appareil utilisateur" {
+    artifact "Navigateur Web" as Browser
+}
+node "Machine hôte" {
 
- title Déploiement de CAR-HMS
- skinparam shadowing false
+    node "Docker Compose" {
 
+        node "Frontend <<container>>" as Front {
+            artifact "Angular / TypeScript" as Angular
+            component "Nginx" as Nginx
+        }
+        node "Backend <<container>>" as Back {
+            artifact "Kotlin / Java 21 / Spring Boot" as API
+            component "HikingScheduler" as Timer
+        }
+        node "Persistance <<container>>" {
+            database "PostgreSQL 17" as Data
+        }
 
- node "Appareil utilisateur" {
- artifact "Navigateur Web" as Browser
- }
+        node "Mailpit <<container>>" as Mail {
+            component "Service SMTP"
+            component "Interface Web"
+        }
 
- node "Machine hôte" {
- node "Docker Compose" {
- node "Frontend <<container>>" as Front {
- artifact "Angular / TypeScript" as Angular
- }
- node "Backend <<container>>" as Back {
- artifact "Kotlin / Spring Boot" as API
- component "Planificateur" as Timer
- }
- node "Persistance <<container>>" as DB {
- database "Base de données" as Data
- }
- storage "Volume de données" as Volume
- Data -- Volume
- API -- Data : Accès aux données
- Timer --> API : Commandes applicatives
- }
+        storage "Volume cairn_postgres" as Volume
 
- }
- cloud "Services externes" {
- component "Météo" as Weather
- component "Courriel" as Mail
- component "Données CCN" as NCC
- }
+        Data -- Volume
+        API --> Data : JDBC / 5432
+        Timer --> API : Commandes applicatives
+        API --> Mail : SMTP / 1025
+        Nginx --> API : HTTP / 8080
+    }
+}
 
+cloud "Services externes" {
+    component "Open-Meteo" as Weather
+    component "Données CCN" as NCC
+}
 
-
- Browser --> Front : HTTP / chargement SPA
- Browser --> Back : HTTP / API Web
- API --> Weather : Prévisions
- API --> Mail : Notifications
- API ..> NCC : API ou réplication
- note bottom of DB
- Configuration et ports à confirmer 
- selon le fichier Compose final.
- end note
+Browser --> Front : HTTP / 4200
+Browser --> Mail : HTTP / 8025
+API --> Weather : Prévisions météo
+API ..> NCC : Réplication des données
 
 @enduml
