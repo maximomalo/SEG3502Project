@@ -9,6 +9,7 @@ Professeur : Kalonji Kalala
 **Groupe 23**
 - Nicola Baker - 300360908
 - Maxime Malouf - 300238380
+
 ## Description du projet
 
 Pour ce projet, nous travaillons sur CAR-HMS (Cairn Hiking Management System). C'est un système qui permet au Club de randonnée Cairn de gérer ses randonnées, ses membres et les inscriptions.
@@ -18,6 +19,8 @@ Les randonneurs peuvent consulter les randonnées disponibles, s'inscrire, annul
 Le système utilise aussi les informations de la CCN pour les sentiers et un service météo pour envoyer des rappels aux participants.
 
 Application de gestion des randonnées du club Cairn, développée avec Angular, Kotlin/Spring Boot et PostgreSQL.
+
+[**Rapport du livrable 3 - Groupe 23**](https://github.com/maximomalo/SEG3502Project/blob/main/docs/Livrable_3_Groupe_23.md)
 
 ## Compiler et exécuter
 
