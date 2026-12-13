@@ -30,8 +30,8 @@ Pour ce livrable, nous avons prévu de séparer le travail en 2 parties. Nicola 
 
 | Membre | Travail effectué pour ce livrable | Contribution |
 |---|---|---|
-| Nicola Baker | Rapport, diagramme de déploiement, maquettes, storyboards, Docker Compose, README et vidéo de démonstration. | 50 % |
-| Maxime Malouf | Implémentation du frontend, du backend, de la persistance, de la sécurité, des services externes et des tests. | 50 % |
+| Nicola Baker | Rapport, diagramme de déploiement, maquettes, storyboards, README et vidéo de démonstration. | 50 % |
+| Maxime Malouf | Implémentation du frontend, du backend, de la persistance, de la sécurité, des services externes et des tests, Docker Compose. | 50 % |
 
 Nous voulons aussi vérifier ensemble que le code correspond à la conception et que l’application fonctionne avant la remise. 
 
@@ -77,14 +77,17 @@ Nous avons aussi pris en compte l’exigence concernant les services externes. S
 
 Nous avons conservé les 7 sous-domaines du livrable 2 et apporté les modifications suivantes.
 
-| Élément | Modification apportée | Justification |
-|---|---|---|
-| CU-03 et CU-04    | Intégrer la connexion et la déconnexion. | Permettre l’accès aux fonctionnalités selon le rôle. |
-| CU-12             | Compléter la génération des rapports d’utilisation. | Permettre à l’administrateur de consulter les statistiques des sentiers. |
-| Fermeture et rappels | Relier les commandes existantes à un planificateur. | Exécuter les actions automatiquement au moment prévu. |
-| Fabriques et dépôts | Ajouter les implémentations de persistance dans l’infrastructure. | Enregistrer les données sans rendre le domaine dépendant de la base de données. |
+| Élément | Classes et interfaces concernées | Modification apportée | Justification |
+|---|---|---|---|
+| Authentification          | AuthFacade, SignIn, SignInImpl, SignInDto, SignedInUser | Compléter la connexion et la gestion des informations de l’utilisateur connecté. | Permettre aux utilisateurs de se connecter et d’accéder aux fonctionnalités selon leur rôle. |
+| Gestion des randonneurs   | RandonneurFacade, GetHikerProfile, AdministrationQueries | Adapter la gestion et la consultation des informations des membres. | Permettre aux randonneurs et aux administrateurs d’accéder aux informations nécessaires. |
+| Gestion des randonnées    | Randonnee, RandonneeFacade, FicheRandonnee, PublicBrowseHikes | Adapter la consultation, la création, l’annulation et la fermeture des randonnées. | Permettre l’utilisation de ces fonctionnalités à partir de l’interface Web. |
+| Gestion des inscriptions  | Inscription, InscriptionFacade, ListMyRegistrations | Adapter la gestion des inscriptions, des annulations et de la liste d’attente. | Respecter les conditions d’inscription et la capacité des randonnées. |
+| Notifications             | Notification, NotificationFacade | Adapter l’envoi des notifications et des rappels avec les services externes. | Informer les randonneurs et permettre l’envoi des rappels même si la météo est indisponible. |
+| Gestion des sentiers      | SentierFacade, SentierRepository | Adapter la récupération, l’enregistrement et la consultation des données de la CCN. | Permettre l’utilisation des données des sentiers dans notre application. |
+| Rapports d’utilisation    | RapportFacade, GenerateTrailUsageReport | Compléter la génération des rapports d’utilisation. | Permettre à l’administrateur de consulter les statistiques des sentiers. |
 
-Les 2 dernières lignes concernent l’infrastructure.
+Nous avons aussi ajouté les éléments nécessaires dans la couche infrastructure, comme les dépôts JDBC, les fabriques, les contrôleurs Web, la sécurité et le planificateur HikingScheduler. Ces ajouts nous permettent de conserver l’architecture propre du livrable 2 sans rendre le domaine dépendant des technologies utilisées dans l’infrastructure.
 
 ## 4. Justification architecturale
 
@@ -98,19 +101,20 @@ Cette architecture nous permet aussi de réutiliser les tests Cucumber et les é
 
 ### 4.2 Attributs de qualité
 
-Le tableau présente les attributs de qualité de notre système, les solutions prévues dans notre architecture et les tests à effectuer pour vérifier leur fonctionnement.
+Lors de l’implémentation de notre application, nous avons utiliser différents mécanismes pour respecter les attributs de qualité du système. Le tableau suivant présente nos solutions et les méthodes pour vérifier leur fonctionnement.
 
 | Attribut de qualité | Solution architecturale | Méthode de vérification |
 |---|---|---|
-| Authentification         | Le backend vérifie le courriel et le mot de passe de l’utilisateur. Les mots de passe doivent être hachés avant d’être enregistrés dans la base de données. | Tester une connexion valide et invalide et vérifier que les mots de passe ne sont pas enregistrés en texte clair. |
-| Autorisation             | Le backend vérifie le rôle de l’utilisateur avant d’autoriser une action. Sans connexion, l’utilisateur peut seulement consulter les randonnées ouvertes, en plus des actions nécessaires à son authentification. | Tester les fonctionnalités avec les différents rôles et sans être connecté.                    |
-| Confidentialité          | Le backend retourne seulement les informations nécessaires selon le rôle de l’utilisateur. Les coordonnées privées des randonneurs ne sont pas accessibles aux autres membres.            | Vérifier les informations retournées par l’API pour chaque rôle. |
-| Disponibilité des services externes | Les services externes sont séparés du domaine à l’aide d’interfaces et d’adaptateurs. Les erreurs sont gérées pour éviter de bloquer les autres fonctionnalités.           | Rendre le service météo indisponible et vérifier que le rappel est envoyé sans les informations météo.                               |
-| Disponibilité des données des sentiers | Si le service de la CCN est indisponible, le système utilise les dernières données enregistrées, selon notre hypothèse H6. | Simuler une panne du service de la CCN et vérifier que les données enregistrées restent accessibles. |
-| Fiabilité des notifications | Si l’envoi d’un courriel échoue, le système doit conserver la notification pour réessayer plus tard, sans annuler l’action principale (H15). | Simuler une erreur d’envoi et vérifier que l’action principale est conservée. |
-| Intégrité des inscriptions             | Le backend vérifie l’admissibilité, la capacité et les inscriptions existantes. La vérification et l’enregistrement doivent être protégés contre les accès concurrents.     | Tester deux inscriptions en même temps lorsqu’il reste seulement une place. |
-| Maintenabilité           | Nous séparons les responsabilités entre les couches et utilisons l’inversion et l’injection des dépendances pour réduire le couplage. | Vérifier que le domaine et la couche applicative ne dépendent pas de l’infrastructure. |
-| Testabilité              | Les interfaces permettent de remplacer les dépôts et les services externes par des ébauches pendant les tests Cucumber. | Exécuter les tests des contrats avec ./gradlew test sans démarrer toute l’application. |
+| Authentification | Nous utilisons Spring Security et des sessions HTTP pour gérer la connexion. Les mots de passe sont hachés avec BCrypt dans la classe BCryptServiceHachage avant d’être enregistrés. | Tester une connexion valide et invalide et vérifier que les mots de passe ne sont pas enregistrés en texte clair. |
+| Autorisation     | La classe SecurityConfiguration permet de limiter l’accès aux fonctionnalités selon le rôle de l’utilisateur. | Tester les fonctionnalités avec les 3 rôles et sans être connecté. |
+| Confidentialité  | Les données retournées par le backend sont adaptées aux fonctionnalités et aux permissions des utilisateurs. Les actions protégées nécessitent une authentification. | Vérifier les informations retournées par l’API avec les différents rôles. |
+| Disponibilité des services externes    | Nous utilisons OpenMeteoService pour récupérer la météo. Si le service ne répond pas, NotificationFacade continue la préparation du rappel sans les avertissements météo. | Rendre le service météo indisponible et vérifier le rappel dans Mailpit. |
+| Disponibilité des données des sentiers | Nous utilisons une réplication des données de la CCN avec CcnReplicationSource. Les données sont enregistrées dans PostgreSQL avec JdbcSentierRepository. Si la récupération échoue, le système peut utiliser les données déjà enregistrées (H6). | Simuler une erreur de récupération des sentiers et vérifier que les données enregistrées restent accessibles. |
+| Fiabilité des notifications            | Nous utilisons SmtpServiceCourriel pour envoyer les courriels. Les notifications sont enregistrées dans la base de données et leur statut est mis à jour selon le résultat de l’envoi. En cas d’échec, la notification est conservée (H15). | Simuler une erreur d’envoi et vérifier que la notification et l’action principale sont conservées. |
+| Intégrité des inscriptions             | Nous utilisons des transactions et un verrouillage des lignes dans PostgreSQL avec FOR UPDATE dans JdbcRandonneeRepository. Cela permet de gérer les inscriptions simultanées sans dépasser la capacité. | Utiliser ConcurrencyIntegrationTest pour vérifier les accès concurrents. |
+| Maintenabilité                         | Nous conservons la séparation des couches et utilisons les interfaces, l’inversion et l’injection des dépendances avec Spring Boot. | Vérifier les dépendances entre le domaine, la couche applicative et l’infrastructure. |
+| Testabilité                            | Nous conservons les ébauches et les tests Cucumber des livrables précédents. Nous avons aussi ajouté des tests d’intégration pour vérifier la sécurité, la persistance et les fonctionnalités du système. | Exécuter les tests avec ./gradlew test integrationTest avec les prérequis indiqués dans le README. |
+| Portabilité                            | Nous utilisons Docker Compose pour démarrer le frontend, le backend, PostgreSQL et Mailpit dans un même environnement. | Vérifier le démarrage de l’application avec docker compose up --build -d. |
 
 Nous avons choisi ces solutions pour respecter les exigences du système tout en gardant une architecture facile à maintenir et à tester. L’architecture propre nous permet aussi de modifier les technologies utilisées sans avoir à changer les règles métier.
 
@@ -126,16 +130,18 @@ Le planificateur du backend permet de déclencher automatiquement la fermeture d
 
 Nous avons choisi Docker Compose pour faciliter l’installation et le démarrage de notre application. Cela permet de regrouper les différents services dans un même environnement et de les démarrer avec une seule commande : docker compose up.
 
-Diagramme : [01-diagramme-deploiement.puml](../diagrammes/livrable3/01-diagramme-deploiement.puml) ![alt text](image.png)
+Diagramme : [01-diagramme-deploiement.puml](../diagrammes/livrable3/01-diagramme-deploiement.puml) <img width="1609" height="1133" alt="image" src="https://github.com/user-attachments/assets/f85e620a-d164-45d8-801e-6db1725d2ac9" />
 
-Notre diagramme de déploiement présente les différents éléments de notre système et comment ils communiquent entre eux. 
-- Frontend : utilise Angular et TypeScript pour afficher l’interface et envoyer les demandes au backend. 
-- Backend : utilise Kotlin et Spring Boot pour traiter les demandes, exécuter les commandes applicatives et communiquer avec la base de données. 
-- Base de données : permet de conserver les informations du système, comme les randonneurs, les randonnées et les inscriptions. 
-- Planificateur : se trouve dans le backend et permet de fermer les randonnées et d’envoyer les rappels automatiquement. 
-- Services externes : permettent de récupérer les informations météorologiques, les données des sentiers de la CCN et d’envoyer les courriels.
+Notre diagramme de déploiement présente les différents éléments de notre système et comment ils communiquent entre eux.
 
-Les conteneurs communiquent entre eux à l’aide du réseau Docker. Nous prévoyons aussi d’utiliser un volume pour conserver les données même si le conteneur est remplacé. Nous avons choisi cette approche pour faciliter le déploiement, la maintenance et les tests de notre application.
+- Frontend : utilise Angular et TypeScript avec Nginx pour afficher l’interface utilisateur et communiquer avec le backend.
+- Backend : utilise Kotlin, Java 21 et Spring Boot pour traiter les demandes, exécuter les commandes applicatives et communiquer avec la base de données.
+- Base de données : utilise PostgreSQL 17 pour conserver les informations des randonneurs, des randonnées et des inscriptions. Nous utilisons aussi Flyway pour gérer la structure de la base de données.
+- **Planificateur : se trouve dans le backend et permet de fermer les randonnées et d’envoyer les rappels automatiquement.
+- Mailpit : permet de recevoir et de consulter les courriels envoyés par notre application pendant les tests.
+- Services externes : permettent de récupérer les informations météorologiques et les données des sentiers de la CCN.
+
+Les conteneurs communiquent entre eux à l’aide du réseau Docker. Nous utilisons le volume cairn_postgres pour conserver les données même si le conteneur de la base de données est remplacé. Nous avons choisi cette approche pour faciliter le déploiement, la maintenance et les tests de notre application.
 
 ## 5. Conception de l’expérience utilisateur
 
@@ -188,9 +194,9 @@ Pour vérifier les résultats, nous comparons les explications et les diagrammes
 
 ## 7. Démonstration
 
-La vidéo présentera les cas d’utilisation de CAR-HMS ainsi que le comportement du système lorsque le service météo est indisponible.
+Dans cette vidéo, nous présentons les 12 cas d'utilisation de notre application CAR-HMS ainsi que le comportement du système lorsque le service météorologique est indisponible.
 
-Lien vers la vidéo : 
+Lien vers la vidéo : [Vidéo de démonstration - Groupe 23](https://uottawa-my.sharepoint.com/personal/nbake013_uottawa_ca/_layouts/15/guestaccess.aspx?share=IQBXgBDdXlieR4xA4dve_-ApAaUbxulOTXl8JZHpf6xMP-s&e=YRBNtT)
 
 
 ## 8. Références
