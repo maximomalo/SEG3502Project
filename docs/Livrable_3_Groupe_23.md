@@ -148,13 +148,13 @@ Les conteneurs communiquent entre eux à l’aide du réseau Docker. Nous utilis
 
 ### 5.1 Maquette filaire
 
-![alt text](image-6.png)
+<img width="760" height="734" alt="image" src="https://github.com/user-attachments/assets/9e27d5e6-362b-4fec-9b82-8809035a1054" />
 
-Cette maquette montre une version simple de la page des randonnées. En haut, on retrouve la barre de navigation avec les sections principales de l’application. Ensuite, il y a une zone de recherche qui permet de filtrer les randonnées.
+Cette interface montre la page principale de notre application CAR-HMS. En haut, on retrouve la barre de navigation qui permet de consulter les randonnées, de se connecter et de créer un compte.
 
-Les randonnées disponibles sont affichées dans deux blocs séparés avec les informations importantes, comme le sentier, la date, le niveau et l’état des places. Chaque bloc contient aussi un bouton pour consulter les détails.
+Nous avons ajouter des filtres pour permettre aux utilisateurs de rechercher des randonnées selon le sentier, la date et le niveau de difficulté. 
 
-En bas de la page, nous avons ajouté les actions qui peuvent être disponibles selon le rôle de l’utilisateur, comme créer une randonnée ou consulter les rapports.
+Les randonnées disponibles sont affichées dans un tableau avec les informations importantes, comme le titre, le sentier, la date, la difficulté, le statut et le nombre de places disponibles. Chaque randonnée contient aussi un bouton pour consulter ses détails. Les fonctionnalités disponibles dans l’interface changent selon le rôle de l’utilisateur.
 
 
 ### 5.2 Storyboard - CU-03 : Se connecter
